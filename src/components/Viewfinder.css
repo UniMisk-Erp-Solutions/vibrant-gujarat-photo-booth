@@ -1,0 +1,36 @@
+.viewfinder {
+  position: absolute;
+  inset: 1.25rem;
+  pointer-events: none;
+}
+
+.viewfinder span {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0 solid rgb(233 221 201 / 0.75);
+}
+
+.viewfinder span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+
+.viewfinder span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 2px 2px 0 0;
+}
+
+.viewfinder span:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 2px 2px;
+}
+
+.viewfinder span:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+}

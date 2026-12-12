@@ -1,0 +1,121 @@
+.welcome {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+
+.welcome__caption {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin-bottom: var(--space-3);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+}
+
+.welcome__place {
+  color: var(--color-sand);
+  font-size: 1rem;
+  font-weight: 600;
+  animation: rise-in 700ms ease both;
+}
+
+.welcome__progress {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.welcome__progress span {
+  width: 2rem;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: rgb(250 247 240 / 0.3);
+  transition: background-color 600ms ease;
+}
+
+.welcome__progress span.is-active {
+  background: var(--color-terracotta);
+}
+
+.welcome__credit {
+  color: rgb(250 247 240 / 0.65);
+  font-size: 0.7rem;
+}
+
+.welcome__copy {
+  animation: rise-in 700ms ease both;
+}
+
+.welcome__title {
+  font-family: var(--font-display);
+  font-size: min(3.6rem, 8.5cqw);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.welcome__title span,
+.welcome__title em {
+  display: block;
+  text-wrap: balance;
+}
+
+.welcome__title em {
+  color: var(--color-sand);
+  font-weight: 500;
+}
+
+/* Gujarati and Devanagari are taller and have no true italic */
+:lang(gu) .welcome__title,
+:lang(hi) .welcome__title {
+  font-size: min(2.9rem, 6.8cqw);
+  line-height: 1.4;
+}
+
+:lang(gu) .welcome__title em,
+:lang(hi) .welcome__title em {
+  font-style: normal;
+}
+
+.welcome__tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: rgb(250 247 240 / 0.85);
+  font-size: 1.2rem;
+}
+
+.welcome__tagline::before,
+.welcome__tagline::after {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-terracotta);
+}
+
+.welcome__action {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-top: var(--space-3);
+  padding-bottom: 2rem;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome__place,
+  .welcome__copy {
+    animation: none;
+  }
+}

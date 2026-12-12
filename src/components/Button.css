@@ -1,0 +1,110 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-4);
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.button:active {
+  transform: scale(0.975);
+  filter: brightness(0.93);
+}
+
+.button--primary {
+  background: linear-gradient(180deg, #c57452, var(--color-terracotta) 55%, #9f5438);
+  border-color: rgb(250 247 240 / 0.28);
+  color: var(--color-cream);
+  box-shadow:
+    0 1rem 2.5rem rgb(185 101 69 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+/* A slow band of light invites a touch */
+.button--primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  transform: translateX(-120%);
+  animation: button-sheen 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.button--secondary {
+  background: transparent;
+  border-color: rgb(233 221 201 / 0.55);
+  color: var(--color-cream);
+}
+
+/* Full-width call to action used at the foot of each screen */
+.button--wide {
+  flex-shrink: 0;
+  width: min(100%, 34rem);
+  min-height: 5rem;
+  padding: 0.6rem;
+}
+
+.button--wide .button__label {
+  flex: 1;
+}
+
+/* With a badge on the right, this keeps the label in the true centre */
+.button--wide .button__label:not(:last-child) {
+  padding-left: 3.5rem;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:active) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+}
+
+.button__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+
+.button__badge {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-forest);
+}
+
+@keyframes button-sheen {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button--primary::after {
+    display: none;
+  }
+}

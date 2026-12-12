@@ -1,0 +1,16 @@
+/* Bundled locally so the kiosk needs no network */
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/noto-serif-gujarati/500.css';
+@import '@fontsource/noto-serif-gujarati/600.css';
+@import '@fontsource/noto-serif-devanagari/500.css';
+@import '@fontsource/noto-serif-devanagari/600.css';
+@import '@fontsource/noto-sans-gujarati/400.css';
+@import '@fontsource/noto-sans-gujarati/600.css';
+@import '@fontsource/noto-sans-gujarati/700.css';
+@import '@fontsource/noto-sans-devanagari/400.css';
+@import '@fontsource/noto-sans-devanagari/600.css';
+@import '@fontsource/noto-sans-devanagari/700.css';

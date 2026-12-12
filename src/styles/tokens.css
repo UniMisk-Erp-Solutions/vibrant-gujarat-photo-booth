@@ -1,0 +1,26 @@
+:root {
+  /* Palette */
+  --color-forest: #244a3b;
+  --color-sand: #e9ddc9;
+  --color-terracotta: #b96545;
+  --color-cream: #faf7f0;
+  --color-night: #0b1e17;
+
+  /* Typography: fonts are bundled with the app (see fonts.css) */
+  --font-body: 'Manrope', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', 'Noto Serif Gujarati', 'Noto Serif Devanagari', Georgia, serif;
+
+  /* Spacing and shape */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --radius: 1rem;
+  --radius-pill: 999px;
+
+  /* Minimum touch target */
+  --touch: 4rem;
+
+  /* Width of the portrait stage */
+  --kiosk-width: min(100vw, 62.5dvh);
+}

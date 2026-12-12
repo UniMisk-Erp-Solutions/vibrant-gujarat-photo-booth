@@ -1,0 +1,56 @@
+.kiosk {
+  position: relative;
+  isolation: isolate;
+  /* Lets type scale with the width of the stage (cqw) */
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  /* Stops wide content, such as the carousel, from stretching the screen */
+  grid-template-columns: minmax(0, 1fr);
+  width: var(--kiosk-width);
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--color-night);
+  color: var(--color-cream);
+}
+
+/* A real portrait tablet fills the whole screen */
+@media (orientation: portrait) {
+  .kiosk {
+    width: 100%;
+  }
+}
+
+.kiosk__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.kiosk__footer {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+/* Gentle entrance shared by the screens after the welcome */
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: screen-in 450ms ease both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}

@@ -1,0 +1,44 @@
+.header {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-3) var(--space-3) 0;
+  color: var(--color-cream);
+  text-align: center;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
+}
+
+.header__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid rgb(233 221 201 / 0.7);
+  border-radius: 50%;
+  background: rgb(11 30 23 / 0.35);
+}
+
+.header__mark svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.header__event {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.header__product {
+  color: var(--color-sand);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Tracked capitals suit Latin only; spacing breaks Gujarati and Devanagari */
+:lang(en) .header__product {
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  text-transform: uppercase;
+}

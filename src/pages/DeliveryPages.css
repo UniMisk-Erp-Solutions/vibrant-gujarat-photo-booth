@@ -1,0 +1,78 @@
+/* Shared by the QR download and print screens */
+.delivery {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.delivery h1 {
+  font-family: var(--font-display);
+  font-size: min(2.6rem, 7.5cqw);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.delivery__notice {
+  min-height: 3.2rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-sand);
+  text-wrap: balance;
+}
+
+.delivery .button {
+  min-height: 4.5rem;
+}
+
+.delivery .button__icon {
+  margin: 0 var(--space-1) 0 var(--space-2);
+}
+
+.download__qr {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: min(55cqw, 34dvh);
+  aspect-ratio: 1;
+  padding: var(--space-3);
+  border: 2px dashed rgb(233 221 201 / 0.4);
+  border-radius: var(--radius);
+  color: var(--color-sand);
+  font-size: 1.2rem;
+}
+
+.print__size {
+  padding: 0.3rem 1.25rem;
+  border: 1px solid var(--color-terracotta);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.print__stage {
+  container-type: size;
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.print__paper {
+  --ratio: calc(4 / 6);
+  width: min(92cqw, 96cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  padding: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.55);
+}
+
+.print__paper.is-landscape {
+  --ratio: calc(6 / 4);
+}
+
+.print__paper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

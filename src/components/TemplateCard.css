@@ -1,0 +1,123 @@
+/* Arched like a jharokha window, framed like an exhibition panel */
+.card {
+  --arch: 50% 50% 4px 4px / 16% 16% 4px 4px;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid rgb(233 221 201 / 0.3);
+  border-radius: var(--arch);
+  background: var(--color-night);
+  color: var(--color-cream);
+  text-align: center;
+  transform: scale(0.93);
+  transition:
+    transform 320ms ease,
+    border-color 320ms ease;
+}
+
+.card[aria-pressed='true'] {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+  transform: scale(0.98);
+}
+
+.card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  transition: opacity 320ms ease;
+}
+
+.card[aria-pressed='true'] .card__image {
+  opacity: 1;
+}
+
+.card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--color-night) 6%,
+    rgb(11 30 23 / 0.85) 28%,
+    rgb(11 30 23 / 0) 55%
+  );
+}
+
+/* Inner hairline */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid rgb(233 221 201 / 0.5);
+  border-radius: var(--arch);
+  pointer-events: none;
+}
+
+.card__chosen {
+  position: absolute;
+  top: 1.6rem;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.card__chosen svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.card__text {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0 1.5rem 1.4rem;
+}
+
+.card__number {
+  color: var(--color-sand);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.card__name {
+  font-family: var(--font-display);
+  font-size: min(2.5rem, 7cqw);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:lang(gu) .card__name,
+:lang(hi) .card__name {
+  font-size: min(2rem, 5.8cqw);
+  line-height: 1.4;
+}
+
+.card__description {
+  color: rgb(250 247 240 / 0.9);
+  font-size: 1.05rem;
+  text-wrap: balance;
+}
+
+.card__source {
+  margin-top: 0.3rem;
+  color: rgb(250 247 240 / 0.65);
+  font-size: 0.75rem;
+}

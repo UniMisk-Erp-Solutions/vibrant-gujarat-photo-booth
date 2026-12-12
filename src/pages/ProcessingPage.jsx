@@ -1,0 +1,51 @@
+import { ArrowLeft, RotateCcw, TriangleAlert } from 'lucide-react';
+import Button from '../components/Button.jsx';
+import { Rangoli, Toran } from '../components/GujaratMotifs.jsx';
+import StatusMessages from '../components/StatusMessages.jsx';
+import { useTransformation } from '../hooks/useTransformation.js';
+import { useTranslation } from '../localization/LanguageContext.js';
+import './ProcessingPage.css';
+
+export default function ProcessingPage({ template, photo, onComplete, onBack }) {
+  const { t } = useTranslation();
+  const { error, retry } = useTransformation({ photo, templateId: template.id, onComplete });
+
+  return (
+    <section className="screen processing">
+      <Toran className="processing__toran" />
+
+      <div className="processing__heading">
+        <p>{t('camera.chosen')}</p>
+        <h1>{t(`templates.${template.id}.name`)}</h1>
+      </div>
+
+      <div className={`processing__stage${error ? ' has-error' : ''}`}>
+        <Rangoli className="processing__rangoli" />
+        <div className="processing__frame">
+          <div className="processing__photo">
+            {/* A muted copy underneath; colour sweeps up over it and back */}
+            <img className="processing__muted" src={photo.url} alt="" />
+            <img className="processing__reveal" src={photo.url} alt={t('photo.title')} />
+            <span className="processing__light" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+
+      {error ? (
+        <div className="processing__error" role="alert">
+          <TriangleAlert strokeWidth={1.25} aria-hidden="true" />
+          <h2>{t('processing.errorTitle')}</h2>
+          <p>{t(`processing.errors.${error}`)}</p>
+          <Button wide icon={RotateCcw} onClick={retry}>
+            {t('processing.retry')}
+          </Button>
+          <Button wide variant="secondary" icon={ArrowLeft} onClick={onBack}>
+            {t('processing.backToPhoto')}
+          </Button>
+        </div>
+      ) : (
+        <StatusMessages />
+      )}
+    </section>
+  );
+}

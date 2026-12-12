@@ -1,0 +1,51 @@
+@import './fonts.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Root size scales with the screen so the layout holds on any portrait tablet */
+html {
+  font-size: clamp(14px, min(2vw, 1.25dvh), 28px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-forest);
+  font-family: var(--font-body);
+  line-height: 1.5;
+
+  /* Kiosk behaviour: no selection, pull-to-refresh or double-tap zoom */
+  user-select: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  -webkit-user-drag: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-sand);
+  outline-offset: 3px;
+}
