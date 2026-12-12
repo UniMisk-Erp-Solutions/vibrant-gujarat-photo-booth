@@ -1,0 +1,21 @@
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 34rem;
+  padding: 0.6rem var(--space-2);
+  border: 1px solid rgb(233 221 201 / 0.45);
+  border-radius: var(--radius);
+  background: rgb(11 30 23 / 0.6);
+  color: var(--color-cream);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.privacy svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--color-sand);
+}

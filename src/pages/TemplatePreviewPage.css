@@ -64,6 +64,10 @@
   text-wrap: balance;
 }
 
+.preview__details .privacy {
+  margin: var(--space-1) auto 0;
+}
+
 .preview__note {
   margin-top: var(--space-1);
   color: rgb(250 247 240 / 0.7);

@@ -1,0 +1,18 @@
+# HTTPS front door for the booth computer. See docs/tablet-access.md.
+# Not yet tried on the event network. Replace the name and the path.
+booth.example.com {
+	encode gzip
+
+	handle /api/* {
+		request_body {
+			max_size 15MB
+		}
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		root * "C:/path/to/the/project/dist"
+		try_files {path} /index.html
+		file_server
+	}
+}

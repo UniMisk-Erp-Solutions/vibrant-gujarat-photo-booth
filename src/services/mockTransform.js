@@ -1,7 +1,8 @@
-// Stands in for the AI until the backend exists: waits, then returns a copy of
-// the photo with a warm tint and a frame. The original photo is not changed.
-// Delete this file when the real API is connected.
+// The on-tablet stand-in for the AI: waits, then returns a copy of the photo with
+// a warm tint and a frame. The original photo is not changed and nothing is sent.
+// Used when VITE_AI_MODE is "mock" (the default); "api" uses aiClient.js instead.
 import { EVENT_CONFIG } from '../data/eventConfig.js';
+import { OUTPUT, outputFrame } from './outputFormat.js';
 
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -24,11 +25,12 @@ export async function renderPlaceholderResult(photo, signal) {
   if (mockFailure) throw new Error('Mock failure requested in eventConfig.js');
 
   const image = await createImageBitmap(photo.blob);
+  const { sx, sy, sw, sh, width, height } = outputFrame(image.width, image.height);
   const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext('2d');
-  context.drawImage(image, 0, 0);
+  context.drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
   image.close();
 
   context.globalCompositeOperation = 'soft-light';
@@ -44,7 +46,7 @@ export async function renderPlaceholderResult(photo, signal) {
   context.strokeStyle = '#e9ddc9';
   context.strokeRect(edge * 1.4, edge * 1.4, canvas.width - edge * 2.8, canvas.height - edge * 2.8);
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, OUTPUT.type));
   canvas.width = 0;
   canvas.height = 0;
   if (!blob) throw new Error('The placeholder result could not be saved');

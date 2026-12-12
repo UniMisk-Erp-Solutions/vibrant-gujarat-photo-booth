@@ -10,8 +10,10 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. For a tablet on the same Wi-Fi, run
-`npm run dev -- --host` and open the `Network` address Vite prints.
+Open http://localhost:5173. `npm run dev -- --host` also shows the app to other
+devices on the Wi-Fi at the `Network` address Vite prints, but they cannot use
+`/api`, and without HTTPS they cannot use the camera. For the event tablet see
+[docs/tablet-access.md](docs/tablet-access.md).
 
 Production build: `npm run build`, then `npm run preview`.
 
@@ -33,7 +35,7 @@ Component and page styles sit next to their component.
 
 ## Visitor journey
 
-Welcome → template selection → template preview → camera → photo → AI processing (mock) → result → QR download or print (placeholders) → Finish.
+Welcome → template selection → template preview → camera → photo → AI processing (mock by default, or real) → result → QR download or print (placeholders) → Finish.
 
 Templates are listed in `src/data/templates.js`. Three use licensed
 photographs; the other seven use original placeholder artwork from
@@ -53,12 +55,15 @@ connected by USB (with USB debugging on), run `npm run dev`, then
 
 ## AI processing
 
-The screens call `transformPhoto()` in `src/services/transformService.js`. It
-currently uses a mock (`mockTransform.js`) that waits and returns the photo with
-a sample frame. To connect the Python API, replace `requestTransformation()`
-(an example is in the file) and set `VITE_API_BASE_URL`. Mock delay, a forced
-failure for testing and the request time limit are under `processing` in
-`src/data/eventConfig.js`. The kiosk cannot time out while a request is running.
+The screens call `transformPhoto()` in `src/services/transformService.js`.
+`VITE_AI_MODE=mock` (default) makes a sample result on the tablet.
+`VITE_AI_MODE=api` uses the Python backend in `backend/`, which calls
+WaveSpeedAI. Portraits are fixed at 1K, 2:3, PNG. Real generation has been tried
+once successfully. Paid generation is off until enabled in `backend/.env`, and
+then only paired devices can use it. See
+[docs/ai-generation-backend.md](docs/ai-generation-backend.md).
+
+Tests: `npm test` and `backend/.venv/Scripts/python -m pytest backend/tests`.
 
 ## Result, download and print
 
@@ -104,13 +109,13 @@ Add the same key to `en.js`, `gu.js` and `hi.js`, then use `t('section.key')`.
 
 ## Not implemented yet
 
-real AI processing (Python API on a separate PC), printing and QR download.
+Printing and QR download. HTTPS hosting for the tablet is designed but not set up.
 
 ## Notes for later phases
 
 - Browsers allow camera access only on `https://` or `localhost`, so the tablet
   cannot use the camera from a plain `http://` network address.
-- An `https://` kiosk page cannot call an `http://` API, so the Python API will
-  need HTTPS too.
+- An `https://` kiosk page cannot call an `http://` API. The planned setup serves
+  both from one HTTPS address ([tablet access](docs/tablet-access.md)).
 - Full screen starts on the first touch of the start button. To lock the tablet
   to this app, use Android screen pinning or a kiosk browser.

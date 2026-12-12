@@ -2,7 +2,7 @@
 // Register it here and endSession() releases it, whether the visitor pressed
 // "Start Over", went back to the welcome screen or walked away.
 //
-// Later phases (camera, AI, QR) should use these helpers:
+// Features holding visitor data (camera, AI, a future QR link) use these helpers:
 //   trackSessionStream(await navigator.mediaDevices.getUserMedia(...))
 //   createSessionObjectUrl(photoBlob)
 //   onSessionEnd(() => ...)   for anything else, such as clearing a download link

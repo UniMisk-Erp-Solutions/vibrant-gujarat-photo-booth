@@ -38,6 +38,10 @@ export default {
     note: 'This is a sample of the theme, not a photo of you.',
     use: 'Use This Template',
   },
+  privacy: {
+    preview: 'Your photo will be processed by an external AI provider to create your portrait.',
+    consent: 'Continue sends your photo to an external AI provider, which may keep a copy for a limited time. If you do not agree, press Back.',
+  },
   camera: {
     chosen: 'Your chosen experience',
     starting: 'Starting the camera…',
@@ -71,6 +75,8 @@ export default {
     errors: {
       failed: 'Something went wrong. Your photo is safe.',
       timeout: 'This is taking too long. Your photo is safe.',
+      unavailable: 'AI portraits are not available right now. Please ask our staff.',
+      limit: 'The booth has reached its portrait limit for now. Please ask our staff.',
     },
     retry: 'Try Again',
     backToPhoto: 'Back to My Photo',

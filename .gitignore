@@ -1,5 +1,61 @@
+# Dependencies and builds
 node_modules/
 dist/
-*.log
+dev-dist/
+
+# Environment files and secrets. Only the .env.example placeholders are tracked.
 .env
-.env.local
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Visitor photographs and generated images. Only the app's own artwork is tracked.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.heif
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[hH][eE][iI][cC]
+!public/icons/*.png
+!src/assets/images/*.webp
+!src/assets/templates/*.webp
+photos/
+captures/
+uploads/
+generated/
+test-results/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*~
+tmp/
+temp/
+.DS_Store
+Thumbs.db
+
+# Python backend and its data
+backend/.venv/
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+.pytest_cache/

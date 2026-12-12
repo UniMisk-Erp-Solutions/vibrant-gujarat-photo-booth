@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { localApiOnly } from './dev/localApiOnly.js';
+
+const proxy = { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true } };
 
 export default defineConfig({
   plugins: [
     react(),
+    localApiOnly(),
     VitePWA({
       // The app applies updates itself, only between visitors (pwaService.js)
       registerType: 'prompt',
@@ -44,6 +48,7 @@ export default defineConfig({
       },
     }),
   ],
-  server: { port: 5173 },
-  preview: { port: 4173, strictPort: true },
+  // The app and the Python backend share one address, so no CORS is needed
+  server: { port: 5173, proxy },
+  preview: { port: 4173, strictPort: true, proxy },
 });

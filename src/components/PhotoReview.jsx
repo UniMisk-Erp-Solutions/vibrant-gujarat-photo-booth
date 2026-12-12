@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from '../localization/LanguageContext.js';
 import Button from './Button.jsx';
+import PrivacyNotice from './PrivacyNotice.jsx';
 import Viewfinder from './Viewfinder.jsx';
 import './PhotoReview.css';
 
@@ -21,6 +22,7 @@ export default function PhotoReview({ photo, templateName, onContinue }) {
       </div>
 
       <p className="review__note">{t('photo.note')}</p>
+      <PrivacyNotice>{t('privacy.consent')}</PrivacyNotice>
 
       <Button wide trailingIcon={ArrowRight} onClick={onContinue}>
         {t('photo.continue')}

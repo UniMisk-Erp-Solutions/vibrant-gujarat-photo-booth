@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import Button from '../components/Button.jsx';
+import PrivacyNotice from '../components/PrivacyNotice.jsx';
 import Viewfinder from '../components/Viewfinder.jsx';
 import { useTranslation } from '../localization/LanguageContext.js';
 import './TemplatePreviewPage.css';
@@ -25,6 +26,7 @@ export default function TemplatePreviewPage({ template, onUse }) {
         <h1>{t(`templates.${id}.name`)}</h1>
         <p className="preview__description">{t(`templates.${id}.description`)}</p>
         <p className="preview__note">{t('preview.note')}</p>
+        <PrivacyNotice>{t('privacy.preview')}</PrivacyNotice>
       </div>
 
       <Button wide trailingIcon={ArrowRight} onClick={onUse}>
