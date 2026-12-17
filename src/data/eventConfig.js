@@ -7,6 +7,9 @@ export const EVENT_CONFIG = {
   // After this long without a touch the kiosk returns to the welcome screen.
   inactivitySeconds: 60,
 
+  // Largest choice in the "how many people" list; MAX_PEOPLE in backend/app/prompts.py
+  maxPeople: 8,
+
   camera: {
     countdownSeconds: 5,
     // Preferred size; the camera supplies the closest it supports
@@ -21,8 +24,9 @@ export const EVENT_CONFIG = {
     // Mock only: how long the pretend transformation takes, and whether it fails
     mockDelayMs: 13000,
     mockFailure: false,
-    // Give up on the backend after this long and offer to try again
-    timeoutMs: 90000,
+    // Give up on the backend after this long and offer to try again. Longer than
+    // the backend's own limit (150 s), so a slow portrait is not abandoned early.
+    timeoutMs: 180000,
     messageIntervalMs: 2500,
   },
 };

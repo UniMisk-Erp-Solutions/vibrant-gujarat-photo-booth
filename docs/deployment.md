@@ -18,3 +18,7 @@ who has the address.
 ## After deploying
 Check the manifest, installation and offline start on the live address, then
 record the address here.
+
+A hosted build has no backend, so it reports that the booth computer is not
+reachable. It cannot be switched to a demo: production builds ignore
+`VITE_AI_MODE=mock`.

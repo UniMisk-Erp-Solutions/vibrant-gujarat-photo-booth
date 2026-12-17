@@ -14,14 +14,14 @@ export class TransformError extends Error {
   }
 }
 
-function requestTransformation({ photo, templateId, signal }) {
-  if (AI_MODE === 'api') return requestAiPortrait({ photo, templateId, signal });
+function requestTransformation({ photo, templateId, experience, people, signal }) {
+  if (AI_MODE === 'api') return requestAiPortrait({ photo, templateId, experience, people, signal });
   return renderPlaceholderResult(photo, signal);
 }
 
-// Resolves to { blob, templateId, isPlaceholder }. Rejects with TransformError,
+// Resolves to { blob, templateId, isPlaceholder, jobId? }. Rejects with TransformError,
 // including when the time limit passes, so the kiosk can never wait for ever.
-export async function transformPhoto({ photo, templateId, signal }) {
+export async function transformPhoto({ photo, templateId, experience, people, signal }) {
   // Combined by hand: AbortSignal.any is missing from older Android WebViews
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -34,8 +34,8 @@ export async function transformPhoto({ photo, templateId, signal }) {
   else signal.addEventListener('abort', cancel, { once: true });
 
   try {
-    const result = await requestTransformation({ photo, templateId, signal: controller.signal });
-    return { ...result, templateId };
+    const result = await requestTransformation({ photo, templateId, experience, people, signal: controller.signal });
+    return { templateId, ...result };
   } catch (error) {
     throw new TransformError(timedOut ? 'timeout' : (error?.code ?? 'failed'), error);
   } finally {

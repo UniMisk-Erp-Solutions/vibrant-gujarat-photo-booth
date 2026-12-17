@@ -1,6 +1,6 @@
 // The on-tablet stand-in for the AI: waits, then returns a copy of the photo with
 // a warm tint and a frame. The original photo is not changed and nothing is sent.
-// Used when VITE_AI_MODE is "mock" (the default); "api" uses aiClient.js instead.
+// Used only when VITE_AI_MODE is "mock"; otherwise aiClient.js asks the backend.
 import { EVENT_CONFIG } from '../data/eventConfig.js';
 import { OUTPUT, outputFrame } from './outputFormat.js';
 

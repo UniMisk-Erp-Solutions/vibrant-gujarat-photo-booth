@@ -28,18 +28,42 @@
   margin: 0 var(--space-1) 0 var(--space-2);
 }
 
-.download__qr {
-  position: relative;
+/* Black on white with its quiet margin, so any phone can read it */
+.download__code {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: min(55cqw, 34dvh);
+  width: min(55cqw, 30dvh);
   aspect-ratio: 1;
-  padding: var(--space-3);
-  border: 2px dashed rgb(233 221 201 / 0.4);
   border-radius: var(--radius);
-  color: var(--color-sand);
-  font-size: 1.2rem;
+  background: #fff;
+}
+
+.delivery__notice svg {
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto;
+  color: var(--color-terracotta);
+}
+
+.delivery__sample {
+  color: rgb(250 247 240 / 0.8);
+  font-size: 0.95rem;
+  text-wrap: balance;
+}
+
+.delivery__spinner {
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto;
+  border: 3px solid rgb(233 221 201 / 0.3);
+  border-top-color: var(--color-sand);
+  border-radius: 50%;
+  animation: delivery-turn 1s linear infinite;
+}
+
+@keyframes delivery-turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .print__size {
@@ -62,7 +86,6 @@
   --ratio: calc(4 / 6);
   width: min(92cqw, 96cqh * var(--ratio));
   aspect-ratio: var(--ratio);
-  padding: 0.75rem;
   background: #fff;
   box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.55);
 }
@@ -75,4 +98,52 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* On a short screen the QR code and the buttons come first */
+@media (max-height: 800px) {
+  .delivery__photo {
+    display: none;
+  }
+
+  .delivery__notice {
+    margin: auto 0;
+  }
+}
+
+.print-sheet {
+  display: none;
+}
+
+/* Paper: one 4 × 6 inch sheet holding the whole portrait, nothing else */
+@media print {
+  @page {
+    size: 4in 6in;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 4in;
+    height: 6in;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  #root {
+    display: none;
+  }
+
+  .print-sheet {
+    display: block;
+    width: 4in;
+    height: 6in;
+  }
+
+  .print-sheet img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
 }

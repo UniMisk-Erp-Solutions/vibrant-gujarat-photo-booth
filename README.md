@@ -10,6 +10,14 @@ npm install
 npm run dev
 ```
 
+`npm run dev` also starts the backend if none is running
+([details](docs/booth-connection.md)). For QR download on a phone, run `npm run
+booth` first (first-time setup
+in [docs/ai-generation-backend.md](docs/ai-generation-backend.md)). Real AI is the
+default; `npm run check-ai` says whether it is ready, without spending anything.
+For development only, `VITE_AI_MODE=mock` in `.env.local` makes a labelled sample
+without a backend. Production builds ignore it.
+
 Open http://localhost:5173. `npm run dev -- --host` also shows the app to other
 devices on the Wi-Fi at the `Network` address Vite prints, but they cannot use
 `/api`, and without HTTPS they cannot use the camera. For the event tablet see
@@ -35,12 +43,11 @@ Component and page styles sit next to their component.
 
 ## Visitor journey
 
-Welcome → template selection → template preview → camera → photo → AI processing (mock by default, or real) → result → QR download or print (placeholders) → Finish.
+Welcome → template selection → template preview → camera → photo → AI processing → result → QR download or print → Finish.
 
-Templates are listed in `src/data/templates.js`. Three use licensed
-photographs; the other seven use original placeholder artwork from
-`src/assets/templates`. To add a real photo, import it and change that
-template's `image` and `credit`.
+Templates are listed in `src/data/templates.js`. Each uses a licensed
+photograph, registered in `src/data/photos.js` and credited in
+`src/assets/images/CREDITS.md`.
 
 ## Camera
 
@@ -55,23 +62,21 @@ connected by USB (with USB debugging on), run `npm run dev`, then
 
 ## AI processing
 
-The screens call `transformPhoto()` in `src/services/transformService.js`.
-`VITE_AI_MODE=mock` (default) makes a sample result on the tablet.
-`VITE_AI_MODE=api` uses the Python backend in `backend/`, which calls
-WaveSpeedAI. Portraits are fixed at 1K, 2:3, PNG. Real generation has been tried
-once successfully. Paid generation is off until enabled in `backend/.env`, and
-then only paired devices can use it. See
+The screens call `transformPhoto()` in `src/services/transformService.js`. The
+backend in `backend/` decides whether real AI is used; anything else is labelled as
+a demo. Portraits are fixed at 1K, 2:3, PNG. Real generation has been tried once
+successfully. Real AI is the default provider, but nothing is
+spent until `PAID_GENERATION_ENABLED=true` in `backend/.env`, and then only
+paired devices can use it, once per visit. See
 [docs/ai-generation-backend.md](docs/ai-generation-backend.md).
 
 Tests: `npm test` and `backend/.venv/Scripts/python -m pytest backend/tests`.
 
 ## Result, download and print
 
-The QR screen shows an empty placeholder. Draw a real code only when the backend
-returns an HTTPS address for the photo. The print screen previews a 4 × 6 inch
-sheet; no printer is connected. Finish and the inactivity timeout do the same
-cleanup and return the language to English. Register any download link with
-`onSessionEnd` so it is cleared too.
+[QR download](docs/qr-download.md) needs `PUBLIC_BASE_URL`;
+[printing](docs/printing.md) uses the device's print dialog. Finish and the
+inactivity timeout do the same cleanup and return the language to English.
 
 ## Inactivity timeout
 
@@ -107,9 +112,9 @@ choose menu (three dots) → "Add to Home screen" → "Install". Icons are in
 
 Add the same key to `en.js`, `gu.js` and `hi.js`, then use `t('section.key')`.
 
-## Not implemented yet
+## Needs outside setup
 
-Printing and QR download. HTTPS hosting for the tablet is designed but not set up.
+Public HTTPS hosting, a photo printer, and the Flutter wrapper (not started).
 
 ## Notes for later phases
 

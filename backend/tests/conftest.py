@@ -4,6 +4,7 @@ import io
 import json
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import httpx
@@ -80,11 +81,14 @@ def make_client(tmp_path, fake):
             wavespeed_api_key=FAKE_KEY if paid else "",
             kiosk_token=PAIRING_CODE if paid else "",
             database_path=tmp_path / "usage.db",
+            share_path=tmp_path / "shares",
             poll_interval_seconds=0.01,
             mock_delay_seconds=0.01,
             allowed_hosts="testserver",
             daily_generation_limit=20,
             per_minute_limit=20,
+            # The test photographs are coloured shapes with no face; the face check has its own tests
+            require_face=False,
         )
         values.update(overrides)
         settings = Settings(_env_file=None, **values)
@@ -102,11 +106,12 @@ def make_client(tmp_path, fake):
         client.__exit__(None, None, None)
 
 
-def start(client, photo=None, template="kingOfGir", request_id="request-0000000001", **headers):
+def start(client, photo=None, template="asiaticLion", request_id="request-0000000001", session=None, **headers):
+    """Each call is a new visit unless `session` is given."""
     return client.post(
         "/api/generations",
         content=photo if photo is not None else make_photo(),
-        headers={"Content-Type": "image/png", "X-Template-Id": template, "X-Request-Id": request_id, **headers},
+        headers={"Content-Type": "image/png", "X-Template-Id": template, "X-Request-Id": request_id, "X-Session-Id": session or str(uuid.uuid4()), "X-Experience": "single", **headers},
     )
 
 

@@ -2,13 +2,17 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { localApiOnly } from './dev/localApiOnly.js';
+import { startBackend } from './dev/startBackend.js';
 
-const proxy = { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true } };
+const backend = { target: 'http://127.0.0.1:8000', changeOrigin: true };
+// /d/ holds the download pages a QR code opens
+const proxy = { '/api': backend, '^/d/': backend };
 
 export default defineConfig({
   plugins: [
     react(),
     localApiOnly(),
+    startBackend(),
     VitePWA({
       // The app applies updates itself, only between visitors (pwaService.js)
       registerType: 'prompt',
@@ -44,7 +48,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/d\//],
       },
     }),
   ],

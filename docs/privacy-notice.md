@@ -12,10 +12,13 @@ it is sent.
   for a limited time, and Back declines.
 - Text: `privacy.preview` and `privacy.consent` in all three languages.
 
-The notice also shows in mock mode, where nothing is actually sent.
+In demo mode the notice instead says the photo is not sent to any AI provider
+(`privacy.demo`).
 
 ## Open items
 - The organisers should approve the wording, including how it applies to
   children.
 - The Gujarati and Hindi text needs a native-speaker check.
 - Pressing Continue is the only consent; no record of it is kept.
+- The notice does not yet mention that a portrait with a QR link is stored until
+  the link expires; the organisers should decide the wording.

@@ -1,0 +1,78 @@
+.template-grid {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) 3rem;
+  overflow: hidden auto;
+  list-style: none;
+  overscroll-behavior: contain;
+  /* A finger drags it up and down and nothing else */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  /* The fading edge shows there is more below */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+}
+
+.template-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Card text is sized from the card's own width */
+.template-grid__item {
+  container-type: inline-size;
+  aspect-ratio: 3 / 4;
+  animation: grid-in 480ms ease both;
+  animation-delay: calc(var(--order) * 45ms);
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template-grid {
+    scroll-behavior: auto;
+  }
+
+  .template-grid__item {
+    animation: none;
+  }
+}
+
+/* The heading is the first row of the list: it scrolls away with the cards */
+.template-grid__header {
+  grid-column: 1 / -1;
+  padding: var(--space-1) 0 var(--space-1);
+  text-align: center;
+}
+
+.template-grid__header h1 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:lang(gu) .template-grid__header h1,
+:lang(hi) .template-grid__header h1 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.template-grid__header p {
+  margin-top: 0.25rem;
+  color: var(--color-sand);
+  font-size: 0.95rem;
+  text-wrap: balance;
+}

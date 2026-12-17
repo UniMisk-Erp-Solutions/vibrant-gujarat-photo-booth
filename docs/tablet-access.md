@@ -11,7 +11,7 @@ spend money.
 | Dev and preview proxy (`dev/localApiOnly.js`) | With `--host`, other devices get the app but `/api` answers 403 |
 | Pairing code (`backend/app/auth.py`) | Every generation request needs a paired device |
 | Host check and custom headers | Other web pages cannot start a generation |
-| Spending limits | Cap the cost even for a paired device |
+| Spending limits | One paid portrait per visit, and a daily cap |
 
 ## Pairing
 - `KIOSK_TOKEN` in `backend/.env` is the pairing code, at least 32 characters.
@@ -33,7 +33,11 @@ spend money.
 ```
 Tablet (Chrome/PWA) --HTTPS--> Caddy on the booth computer --> 127.0.0.1:8000 (backend)
                                  └─ serves dist/ (the built app)
+Phones --HTTPS--> /d/<token> only (the QR download pages)
 ```
+The QR download pages need to be reachable by visitors' phones; see
+[QR download](qr-download.md). Do not expose `/api` with them.
+
 1. Give the booth computer a fixed address on a private event Wi-Fi.
 2. Point a host name you own, such as `booth.yourdomain.com`, at that address and
    get a publicly trusted certificate with a DNS challenge. Caddy can do this with

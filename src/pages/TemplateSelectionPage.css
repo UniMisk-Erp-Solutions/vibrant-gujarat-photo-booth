@@ -2,90 +2,26 @@
   background: radial-gradient(ellipse at 50% 45%, rgb(36 74 59 / 0.75), rgb(36 74 59 / 0) 70%);
 }
 
-.selection__heading {
-  padding: var(--space-3) var(--space-3) var(--space-2);
-}
-
-.selection__heading h1 {
-  font-family: var(--font-display);
-  font-size: min(2.8rem, 7.4cqw);
-  font-weight: 600;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-:lang(gu) .selection__heading h1,
-:lang(hi) .selection__heading h1 {
-  font-size: min(2.2rem, 6cqw);
-  line-height: 1.4;
-}
-
-.selection__heading p {
-  margin-top: var(--space-1);
-  color: var(--color-sand);
-  font-size: 1.1rem;
-  text-wrap: balance;
-}
-
-.selection__pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-}
-
-.selection__pager button {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  flex-shrink: 0;
-  border: 1px solid rgb(233 221 201 / 0.45);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-cream);
-}
-
-.selection__pager button:active:not(:disabled) {
-  background: rgb(233 221 201 / 0.16);
-}
-
-.selection__pager button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.selection__pager svg {
-  width: 2rem;
-  height: 2rem;
-}
-
-.selection__position {
+.selection__action {
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
-  width: 14rem;
+  gap: 0.4rem;
+  width: 100%;
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Says which animal is chosen even when the filter hides its card */
+.selection__chosen {
+  color: var(--color-sand);
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
-.selection__position span {
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(var(--color-terracotta), var(--color-terracotta)) left / 0 100%
-    no-repeat rgb(250 247 240 / 0.22);
-  background-size: calc(var(--progress) * 100%) 100%;
+.selection__chosen span {
+  color: var(--color-terracotta);
+  filter: brightness(1.35);
 }
 
-.selection__hint {
-  color: rgb(250 247 240 / 0.75);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.selection__action {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  padding: 0 var(--space-3) var(--space-1);
+.selection__chosen span::after {
+  content: ':';
 }

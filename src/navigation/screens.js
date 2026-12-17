@@ -1,5 +1,6 @@
 export const SCREENS = {
   welcome: 'welcome',
+  experience: 'experience',
   templates: 'templates',
   preview: 'preview',
   camera: 'camera',

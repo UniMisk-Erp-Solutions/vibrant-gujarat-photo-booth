@@ -27,6 +27,11 @@ class Job:
     fingerprint: str
     template_id: str
     placeholder: bool
+    session_id: str = ""
+    people: int | None = None
+    experience: str = "single"
+    share_token: str | None = None
+    share_expires: float = 0
     status: str = "processing"  # processing | succeeded | failed
     error: str | None = None  # failed | timeout
     image: bytes | None = None
@@ -36,8 +41,9 @@ class Job:
 
 
 class JobManager:
-    def __init__(self, settings, ledger: Ledger, client: wavespeed.WaveSpeedClient | None):
+    def __init__(self, settings, ledger: Ledger, client: wavespeed.WaveSpeedClient | None, prompts: dict):
         self.settings = settings
+        self.prompts = prompts
         self.ledger = ledger
         self.client = client
         self.jobs: dict[str, Job] = {}
@@ -48,9 +54,12 @@ class JobManager:
     def paid(self) -> bool:
         return self.settings.ai_provider == "wavespeed"
 
-    async def create(self, request_id: str, template_id: str, photo: bytes) -> Job:
+    async def create(
+        self, request_id: str, template_id: str, photo: bytes, session_id: str, people: int, experience: str
+    ) -> Job:
         """Returns the existing job for a repeated request, so it costs nothing."""
-        fingerprint = hashlib.sha256(template_id.encode() + b"\0" + photo).hexdigest()
+        key = f"{template_id}/{experience}/{people}"
+        fingerprint = hashlib.sha256(key.encode() + b"\0" + photo).hexdigest()
         async with self.lock:
             self.prune()
             known = self.jobs.get(self.requests.get(request_id, ""))
@@ -63,8 +72,18 @@ class JobManager:
             if same:
                 self.requests[request_id] = same.id
                 return same
+            # One paid portrait per visit: a second photo or template in the same
+            # visit gets the portrait already made or being made
+            if self.paid and session_id:
+                earlier_job = next(
+                    (j for j in self.jobs.values() if j.session_id == session_id and j.status != "failed"),
+                    None,
+                )
+                if earlier_job:
+                    self.requests[request_id] = earlier_job.id
+                    return earlier_job
 
-            job = Job(secrets.token_urlsafe(24), fingerprint, template_id, placeholder=not self.paid)
+            job = Job(secrets.token_urlsafe(24), fingerprint, template_id, placeholder=not self.paid, session_id=session_id, people=people, experience=experience)
             # A paid task from before a restart or an expired result is collected
             # again rather than bought again
             earlier = self.ledger.resumable_task(fingerprint) if self.paid else None
@@ -79,6 +98,7 @@ class JobManager:
                     provider=self.settings.ai_provider,
                     billable=self.paid,
                     settings=self.settings,
+                    session_id=session_id,
                 )
             self.jobs[job.id] = job
             self.requests[request_id] = job.id
@@ -97,14 +117,20 @@ class JobManager:
             job.status = "succeeded"
             self.ledger.update(attempt_id, "succeeded")
         except TimeoutError:
-            # A submitted task keeps its ID, so trying again collects it for free
-            self._fail(job, attempt_id, "timeout", "submitted" if self.paid else "failed", "timeout")
+            # A submitted task keeps its ID, so trying again collects it for free.
+            # Without an ID the submit may or may not have been charged.
+            status = "failed"
+            if self.paid:
+                status = "submitted" if self.ledger.task_id(attempt_id) else "uncertain"
+            self._fail(job, attempt_id, "timeout", status, "timeout")
         except wavespeed.NotSent as error:
             self._fail(job, attempt_id, "failed", "failed", error.code, billable=False)
         except wavespeed.Uncertain as error:
             self._fail(job, attempt_id, "failed", "uncertain", error.code)
         except wavespeed.Rejected as error:
-            self._fail(job, attempt_id, "failed", "failed", error.code)
+            # A request WaveSpeed refused outright (4xx) is not charged
+            refused = error.code.startswith("http_4")
+            self._fail(job, attempt_id, "failed", "failed", error.code, billable=False if refused else None)
         except wavespeed.ProviderError as error:
             self._fail(job, attempt_id, "failed", "submitted", error.code)
         except images.WrongOutput as error:
@@ -117,7 +143,7 @@ class JobManager:
 
     async def _generate(self, job: Job, attempt_id: int, task_id: str | None, photo: bytes) -> bytes:
         if task_id is None:
-            task_id = await self.client.submit(build_prompt(job.template_id), photo)
+            task_id = await self.client.submit(build_prompt(self.prompts, job.template_id, job.experience, job.people), photo)
             self.ledger.update(attempt_id, "submitted", task_id=task_id)
 
         failures = 0

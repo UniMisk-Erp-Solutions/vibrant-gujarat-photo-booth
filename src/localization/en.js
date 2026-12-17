@@ -17,6 +17,12 @@ export default {
     lion: 'Asiatic Lion · Gir Forest',
     temple: 'Sun Temple · Modhera',
   },
+  booth: {
+    demo: 'Demo mode · no AI is used',
+    offline: 'Booth computer not reachable · please ask our staff',
+    unavailable: 'AI portraits are switched off · please ask our staff',
+    unpaired: 'This tablet is not paired · please ask our staff',
+  },
   nav: {
     back: 'Back',
   },
@@ -24,23 +30,30 @@ export default {
     photo: 'Photo',
     artwork: 'Illustrative artwork',
   },
+  experience: {
+    title: 'Who is joining the adventure?',
+    subtitle: 'Choose your experience to create a special memory of Gujarat.',
+    single: { name: 'Single', description: 'A special wildlife portrait just for you.' },
+    duo: { name: 'Duo', description: 'A memorable wildlife experience for two.' },
+    family: { name: 'Family', description: 'Bring everyone together for a family memory.' },
+  },
   selection: {
     title: 'Choose Your Gujarat Experience',
     subtitle: 'Select the transformation you would love to step into.',
-    swipe: 'Swipe to explore',
     selected: 'Selected',
-    previous: 'Previous experience',
-    next: 'Next experience',
     continue: 'Continue',
   },
   preview: {
-    badge: 'Sample artwork',
+    people: 'How many people will be in the photo?',
+    choosePeople: 'Select',
+    badge: 'Sample photo',
     note: 'This is a sample of the theme, not a photo of you.',
     use: 'Use This Template',
   },
   privacy: {
     preview: 'Your photo will be processed by an external AI provider to create your portrait.',
     consent: 'Continue sends your photo to an external AI provider, which may keep a copy for a limited time. If you do not agree, press Back.',
+    demo: 'Demo mode: your photo is not sent to any AI provider.',
   },
   camera: {
     chosen: 'Your chosen experience',
@@ -61,6 +74,7 @@ export default {
   photo: {
     title: 'Your Photo',
     note: 'This is your original photo. Your themed transformation comes next.',
+    retake: 'Retake Photo',
     continue: 'Continue',
   },
   processing: {
@@ -73,6 +87,11 @@ export default {
     },
     errorTitle: 'We could not finish your portrait',
     errors: {
+      offline: 'The booth computer is not reachable. Your photo is safe. Please ask our staff.',
+      unpaired: 'This tablet is not paired with the booth computer. Please ask our staff.',
+      provider: 'The AI service could not create your portrait. Your photo is safe.',
+      noFace: 'We could not see anyone in your photo, so nothing was made. Please go back, retake it with your face clearly in front of the camera, and try again.',
+      used: 'You already have your AI portrait for this visit. Please ask our staff.',
       failed: 'Something went wrong. Your photo is safe.',
       timeout: 'This is taking too long. Your photo is safe.',
       unavailable: 'AI portraits are not available right now. Please ask our staff.',
@@ -83,64 +102,136 @@ export default {
   },
   result: {
     title: 'Your Gujarat Portrait',
-    badge: 'Sample result',
-    note: 'AI is not connected yet. This is your photo with a sample frame.',
+    badge: 'Demo sample · not AI',
+    note: 'Demo mode: no AI was used. This is your photo with a sample frame.',
     download: 'Download via QR',
     print: 'Print Photo',
     finish: 'Finish',
+    sampleTitle: 'Demo Preview',
+    once: 'One AI portrait per visit. Press Finish when you are done.',
   },
   download: {
     title: 'Scan to Download Your Photo',
-    placeholder: 'Your QR code will appear here',
-    unavailable: 'Downloads are not available yet. Please ask our staff.',
+    heading: 'Download Your Photo',
+    codeLabel: 'QR code to download your photo',
+    preparing: 'Preparing your QR code…',
+    expires: 'Scan with your phone camera. The link works for {minutes} minutes.',
+    retry: 'Try Again',
+    errors: {
+      'no-booth': 'QR download needs the booth computer, which this demo does not use.',
+      not_configured: 'QR download is not set up on this booth yet. Please ask our staff.',
+      failed: 'The QR code could not be made. Please try again.',
+    },
   },
   print: {
     title: 'Print Your Photo',
     size: 'Print size: 4 × 6 inches',
-    preview: 'Your whole photo is kept. White borders may be added.',
+    preview: 'Your whole photo fits the 4 × 6 sheet.',
     button: 'Print Photo',
-    unavailable: 'Printing is not available yet. Nothing was printed. Please ask our staff.',
+    unavailable: 'Printing is not available on this device. Nothing was printed. Please ask our staff.',
+    preparing: 'Preparing your print…',
+    opened: 'Choose the printer and 4 × 6 paper in the print window. If none appears, ask our staff.',
   },
   templates: {
-    kingOfGir: {
-      name: 'King of Gir',
-      description: 'Become a cinematic wildlife explorer in the Gir forest.',
+    asiaticLion: {
+      name: 'Asiatic Lion',
+      location: 'Gir National Park',
+      description: 'A safari portrait by an open jeep, with a lion in the forest behind.',
     },
-    rannRoyalty: {
-      name: 'Rann Royalty',
-      description: 'A royal, cinematic moment inspired by the White Rann of Kutch.',
+    indianLeopard: {
+      name: 'Indian Leopard',
+      location: 'Gir National Park',
+      description: 'A rocky forest viewpoint, with a leopard resting on a ledge.',
     },
-    garbaGlamour: {
-      name: 'Garba Glamour',
-      description: 'A colourful festive look inspired by Navratri.',
+    wildAss: {
+      name: 'Indian Wild Ass',
+      location: 'Little Rann of Kutch',
+      description: 'A wild ass herd running across the open salt flats.',
     },
-    royalGujarat: {
-      name: 'Royal Gujarat',
-      description: 'A royal Gujarati look set among heritage architecture.',
+    blackbuck: {
+      name: 'Blackbuck',
+      location: 'Velavadar Blackbuck National Park',
+      description: 'A walk through golden grassland with a spiral-horned blackbuck.',
     },
-    unityIcon: {
-      name: 'Unity Icon',
-      description: 'A cinematic scene inspired by the Statue of Unity.',
+    flamingo: {
+      name: 'Greater Flamingo',
+      location: 'Nal Sarovar Bird Sanctuary',
+      description: 'A sunrise on the wetland among a flock of flamingos.',
     },
-    saputaraEscape: {
-      name: 'Saputara Escape',
-      description: 'Misty hills and fresh air at Gujarat’s hill station.',
+    crocodile: {
+      name: 'Marsh Crocodile',
+      location: 'Gir river',
+      description: 'A riverbank expedition, with a crocodile across the water.',
     },
-    tribalHeritage: {
-      name: 'Tribal Heritage',
-      description: 'A respectful tribute to Gujarat’s tribal arts and culture.',
+    desertFox: {
+      name: 'Indian Desert Fox',
+      location: 'Kutch',
+      description: 'A desert sunset with a fox on a sandy ridge.',
     },
-    heritageLegacy: {
-      name: 'Heritage Legacy',
-      description: 'A cinematic journey through stepwells and historic stonework.',
+    bustard: {
+      name: 'Great Indian Bustard',
+      location: 'Kutch grasslands',
+      description: 'A rare giant of the grassland walking behind you.',
     },
-    forestExplorer: {
-      name: 'Forest Explorer',
-      description: 'A nature adventure in the forests of Gujarat.',
+    chinkara: {
+      name: 'Chinkara',
+      location: 'Hingolgadh Wildlife Sanctuary',
+      description: 'A quiet bench view of grazing Indian gazelles.',
     },
-    festivalOfKites: {
-      name: 'Festival of Kites',
-      description: 'A bright Uttarayan sky filled with kites.',
+    slothBear: {
+      name: 'Sloth Bear',
+      location: 'Jessore Sanctuary',
+      description: 'A forest trail, with a sloth bear in a distant clearing.',
+    },
+    indianWolf: {
+      name: 'Indian Wolf',
+      location: 'Velavadar grasslands',
+      description: 'Golden grass at sunset, with a grey wolf on a rise.',
+    },
+    stripedHyena: {
+      name: 'Striped Hyena',
+      location: 'Gir National Park',
+      description: 'A rocky forest trail, with a striped hyena walking by.',
+    },
+    nilgai: {
+      name: 'Nilgai',
+      location: 'Balaram Ambaji',
+      description: 'Soft morning woodland, with a nilgai beside the trees.',
+    },
+    fourHornedAntelope: {
+      name: 'Four-horned Antelope',
+      location: 'Jambughoda',
+      description: 'Green forest light, with a four-horned antelope in the leaves.',
+    },
+    pangolin: {
+      name: 'Indian Pangolin',
+      location: 'Shoolpaneshwar',
+      description: 'A quiet forest floor, with a pangolin walking past.',
+    },
+    jungleCat: {
+      name: 'Jungle Cat',
+      location: 'Gir National Park',
+      description: 'A warm dry forest, with a jungle cat on a low rock.',
+    },
+    goldenJackal: {
+      name: 'Golden Jackal',
+      location: 'Gir National Park',
+      description: 'A golden-hour forest trail, with a jackal looking your way.',
+    },
+    skimmer: {
+      name: 'Indian Skimmer',
+      location: 'Khijadia Bird Sanctuary',
+      description: 'A misty wetland morning, with a skimmer flying over the water.',
+    },
+    dalmatianPelican: {
+      name: 'Dalmatian Pelican',
+      location: 'Porbandar wetlands',
+      description: 'Calm early-morning water, with a pelican at the shore.',
+    },
+    sarusCrane: {
+      name: 'Sarus Crane',
+      location: 'Thol Lake',
+      description: 'A sunrise on shallow water, with a pair of Sarus cranes.',
     },
   },
 };

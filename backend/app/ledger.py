@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS attempts (
     task_id TEXT,
     error TEXT,
     created REAL NOT NULL,
-    finished REAL
+    finished REAL,
+    session_id TEXT
 )
 """
 
@@ -43,6 +44,9 @@ class Ledger:
         self.path = path
         with closing(self._connect()) as db, db:
             db.execute(SCHEMA)
+            # A usage log made before visits were recorded
+            if "session_id" not in [row["name"] for row in db.execute("PRAGMA table_info(attempts)")]:
+                db.execute("ALTER TABLE attempts ADD COLUMN session_id TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -68,6 +72,7 @@ class Ledger:
         provider: str,
         billable: bool,
         settings,
+        session_id: str = "",
     ) -> int:
         """Checks every limit and records the attempt, as one transaction."""
         now = time.time()
@@ -75,12 +80,12 @@ class Ledger:
             db.execute("BEGIN IMMEDIATE")
             try:
                 if billable:
-                    self._check_limits(db, fingerprint, now, settings)
+                    self._check_limits(db, fingerprint, session_id, now, settings)
                 attempt_id = db.execute(
                     "INSERT INTO attempts (request_id, fingerprint, template_id,"
-                    " provider, billable, status, created)"
-                    " VALUES (?, ?, ?, ?, ?, 'reserved', ?)",
-                    (request_id, fingerprint, template_id, provider, int(billable), now),
+                    " provider, billable, status, created, session_id)"
+                    " VALUES (?, ?, ?, ?, ?, 'reserved', ?, ?)",
+                    (request_id, fingerprint, template_id, provider, int(billable), now, session_id),
                 ).lastrowid
                 db.execute("COMMIT")
             except BaseException:
@@ -88,12 +93,16 @@ class Ledger:
                 raise
         return attempt_id
 
-    def _check_limits(self, db, fingerprint: str, now: float, settings) -> None:
+    def _check_limits(self, db, fingerprint: str, session_id: str, now: float, settings) -> None:
         def count(where: str, *args) -> int:
             return db.execute(
                 f"SELECT COUNT(*) FROM attempts WHERE billable = 1 AND {where}", args
             ).fetchone()[0]
 
+        # One paid generation per visit. An attempt that cannot have been charged
+        # is recorded as not billable, so it does not count.
+        if session_id and count("session_id = ?", session_id):
+            raise LimitReached("visit")
         uncertain = count("fingerprint = ? AND status = 'uncertain' AND created > ?", fingerprint, now - DAY)
         tried = count("fingerprint = ? AND created > ?", fingerprint, now - DAY)
         if uncertain or tried >= settings.max_attempts_per_photo:
@@ -124,6 +133,11 @@ class Ledger:
                     attempt_id,
                 ),
             )
+
+    def task_id(self, attempt_id: int) -> str | None:
+        with closing(self._connect()) as db:
+            row = db.execute("SELECT task_id FROM attempts WHERE id = ?", (attempt_id,)).fetchone()
+        return row["task_id"] if row else None
 
     def rows(self) -> list[dict]:
         with closing(self._connect()) as db:

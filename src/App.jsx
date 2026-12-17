@@ -2,12 +2,14 @@ import InactivityTimer from './components/InactivityTimer.jsx';
 import KioskLayout from './components/KioskLayout.jsx';
 import TopBar from './components/TopBar.jsx';
 import { useAppUpdate } from './hooks/useAppUpdate.js';
+import { BoothStatusContext, useBoothStatus } from './hooks/useBoothStatus.js';
 import { useTranslation } from './localization/LanguageContext.js';
 import LanguageProvider from './localization/LanguageProvider.jsx';
 import { DEFAULT_LANGUAGE } from './localization/languages.js';
 import { SCREENS } from './navigation/screens.js';
 import { useKioskNavigation } from './navigation/useKioskNavigation.js';
 import CameraPage from './pages/CameraPage.jsx';
+import ExperienceSelectionPage from './pages/ExperienceSelectionPage.jsx';
 import DownloadPage from './pages/DownloadPage.jsx';
 import PrintPage from './pages/PrintPage.jsx';
 import ProcessingPage from './pages/ProcessingPage.jsx';
@@ -18,23 +20,40 @@ import WelcomePage from './pages/WelcomePage.jsx';
 
 function renderScreen(navigation, finish) {
   const { screen, goTo, restart, template, templateIndex, selectTemplate } = navigation;
-  const { photo, savePhoto, discardPhoto, result, saveResult } = navigation;
+  const { photo, savePhoto, discardPhoto, result, saveResult, people, setPeople } = navigation;
+  const { experience, chooseExperience } = navigation;
 
   // Leaving the camera for the preview throws the photo away, so the next visit
   // to the camera always starts a fresh countdown.
+  // Once a visit has its AI portrait, it is kept until Finish: one per visitor
+  const hasPortrait = Boolean(result && !result.isPlaceholder);
   const openCamera = () => {
+    if (hasPortrait) {
+      goTo(SCREENS.result);
+      return;
+    }
     discardPhoto();
     goTo(SCREENS.camera);
   };
   const leaveCamera = () => {
-    discardPhoto();
+    if (!hasPortrait) discardPhoto();
     goTo(SCREENS.preview);
   };
 
   switch (screen) {
-    case SCREENS.templates:
+    case SCREENS.experience:
       return (
         <KioskLayout header={<TopBar onBack={restart} />}>
+          <ExperienceSelectionPage
+            selected={experience}
+            onSelect={chooseExperience}
+            onContinue={() => goTo(SCREENS.templates)}
+          />
+        </KioskLayout>
+      );
+    case SCREENS.templates:
+      return (
+        <KioskLayout header={<TopBar onBack={() => goTo(SCREENS.experience)} />}>
           <TemplateSelectionPage
             selectedIndex={templateIndex}
             onSelect={selectTemplate}
@@ -45,7 +64,13 @@ function renderScreen(navigation, finish) {
     case SCREENS.preview:
       return (
         <KioskLayout header={<TopBar onBack={() => goTo(SCREENS.templates)} />}>
-          <TemplatePreviewPage template={template} onUse={openCamera} />
+          <TemplatePreviewPage
+            template={template}
+            experience={experience}
+            people={people}
+            onPeopleChange={setPeople}
+            onUse={openCamera}
+          />
         </KioskLayout>
       );
     case SCREENS.camera:
@@ -55,6 +80,7 @@ function renderScreen(navigation, finish) {
             template={template}
             photo={photo}
             onCapture={savePhoto}
+            onRetake={openCamera}
             // A photo that already has a result is not processed again
             onContinue={() => goTo(result ? SCREENS.result : SCREENS.processing)}
           />
@@ -66,6 +92,8 @@ function renderScreen(navigation, finish) {
           <ProcessingPage
             template={template}
             photo={photo}
+            experience={experience}
+            people={people}
             onBack={() => goTo(SCREENS.camera)}
             onComplete={(next) => {
               saveResult(next);
@@ -101,7 +129,7 @@ function renderScreen(navigation, finish) {
     default:
       return (
         <KioskLayout>
-          <WelcomePage onStart={() => goTo(SCREENS.templates)} />
+          <WelcomePage onStart={() => goTo(SCREENS.experience)} />
         </KioskLayout>
       );
   }
@@ -121,9 +149,10 @@ function Kiosk() {
   // A new version reloads the page, so it waits for an untouched welcome screen
   const idle = screen === SCREENS.welcome && language === DEFAULT_LANGUAGE;
   useAppUpdate(idle);
+  const booth = useBoothStatus(screen);
 
   return (
-    <>
+    <BoothStatusContext.Provider value={booth}>
       {renderScreen(navigation, finish)}
       <InactivityTimer
         // An untouched welcome screen has nothing to reset
@@ -131,7 +160,7 @@ function Kiosk() {
         screen={screen}
         onTimeout={finish}
       />
-    </>
+    </BoothStatusContext.Provider>
   );
 }
 

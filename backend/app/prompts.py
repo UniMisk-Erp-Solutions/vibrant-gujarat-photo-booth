@@ -1,76 +1,442 @@
-"""The fixed prompt for each template ID in src/data/templates.js.
+"""Prompt wording kept on the server.
 
-Visitors never type prompts. The browser sends a template ID and nothing else.
-The identity instruction improves likeness but cannot guarantee it.
+RETIRED: the SCENES, PEOPLE and RULES texts below are no longer sent to the AI. The
+prompts now come from the 60 files described in variations.py, one per animal and
+experience. SCENES remains only as the list of valid template IDs, in order, and as
+a reference; it can be deleted once the new prompts have proved themselves in use.
+
+Visitors never type prompts. The browser sends a template ID and an experience.
+
+The text below describes the retired prompt: PEOPLE + the template's scene + RULES.
+
+A prompt is PEOPLE + the template's scene + RULES. Every part is written for any
+number of people, because the booth photographs individuals, couples, families
+and groups. The instructions ask the model to keep everyone; they cannot
+guarantee it, which only real generations can show.
 """
 
-IDENTITY = (
-    "Edit the photograph of the visitor. Keep the same person or people: preserve "
-    "facial features, face shape, skin tone, age, expression, hairstyle, glasses "
-    "and facial hair as faithfully as possible. Do not beautify, slim, lighten "
-    "skin or change age or gender. Keep every person in the photo and add no other "
-    "recognisable people. Change the clothing, setting and lighting only as "
-    "described. "
+PEOPLE = (
+    "Edit the uploaded photograph into a professional wildlife photoshoot in "
+    "Gujarat. It may show one person, a couple, a family or a group.\n"
+    "SUBJECT COUNT: first identify the exact number of people visible in the "
+    "input photograph, including children, babies and anyone at an edge or "
+    "partly hidden. The result shows exactly that number of people.\n"
+    "NO PERSON REMOVAL: never remove, omit, replace, merge or duplicate any "
+    "person, and add no other people. Three people in the input means those "
+    "same three people in the result.\n"
+    "IDENTITY PRESERVATION: every person must be recognisably the same as in "
+    "the input photograph. Preserve each one's own facial identity, facial "
+    "structure, skin tone, eyes, nose, lips, eyebrows, facial hair, age, "
+    "expression, hairstyle and recognizable features, without mixing features "
+    "between people. Never generate a different person and never replace, "
+    "beautify, slim or lighten a face. Keep glasses and head coverings.\n"
+    "FAMILY PRESERVATION: keep parents and children together as a family, "
+    "with their real ages and relative heights and their natural "
+    "relationships and interactions, such as holding hands, a hand on a "
+    "shoulder or a child in arms.\n"
+    "NATURAL POSING: keep the people's left-to-right order, closeness and "
+    "natural interactions where possible. The pose described below is a "
+    "guide: adapt it to the number of people and never leave anyone out to "
+    "fit it.\n"
+    "CLOTHING: completely replace the original outfit of EVERY person, adults "
+    "and children alike. Nobody stays in their original shirt, jacket, dress "
+    "or accessories. Each new outfit suits the wildlife experience, is "
+    "modest, fits that person's age and how they already present, and is "
+    "coordinated with the others without being identical.\n"
 )
 
-STYLE = (
-    " Photorealistic cinematic portrait, vertical composition, the visitor's face "
-    "clear, well lit and unobstructed, natural hands and proportions. Family "
-    "friendly. No text, letters, logos, watermarks or borders."
+RULES = (
+    "GROUP COMPOSITION, according to the number of people: one person is an "
+    "individual wildlife portrait; two people are a couple wildlife "
+    "photoshoot; three or more are a family or group wildlife photoshoot. Do "
+    "not force the picture into a single-person portrait.\n"
+    "FRAMING: adapt the framing to include everyone. With more people, use a "
+    "wider view with the camera further back, and arrange them close "
+    "together, at different heights where needed. Every person is fully "
+    "inside the frame and nobody is cropped out. Every face is sharp, well "
+    "lit and unobstructed.\n"
+    "ANIMALS: every animal appears in its natural habitat behind the entire "
+    "group, with correct anatomy and natural behaviour, at a realistic and "
+    "safe distance, and never covers or overlaps anyone's face. Never use "
+    "cages, zoos, fences or artificial enclosures.\n"
+    "STYLE: professional wildlife magazine photoshoot, photorealistic DSLR "
+    "appearance, natural lighting and realistic shadows, authentic Gujarat "
+    "environment, natural skin texture.\n"
+    "OUTPUT: one vertical 2:3 photograph with professional framing, everyone "
+    "clearly visible and the animal clearly recognisable in the background.\n"
+    "STRICTLY AVOID: missing, merged, duplicated or extra people, anyone left "
+    "in original clothing, cartoon effects, illustrations, paintings, fantasy "
+    "styling, artificial skin, distorted hands, unrealistic animals, face "
+    "replacement, text, logos and watermarks.\n"
 )
 
 SCENES = {
-    "kingOfGir": (
-        "The visitor is a wildlife explorer in the Gir forest in Gujarat, wearing "
-        "practical khaki expedition clothing, at golden hour. A majestic Asiatic "
-        "lion rests calmly on a rock well behind the visitor, at a safe distance."
+    "asiaticLion": (
+        "LOCATION: Gir National Park, Gujarat.\n"
+        "Transform everyone into participants in a professional wildlife "
+        "safari photoshoot, preserving each exact facial identity, facial "
+        "structure, skin tone and hairstyle. Completely replace everyone's "
+        "original outfit with premium olive-green safari jackets, beige "
+        "outdoor shirts and khaki cargo trousers.\n"
+        "POSE: everyone stands confidently beside an authentic open-top "
+        "safari jeep with natural smiles towards the camera, one adult's hand "
+        "resting casually on its side railing.\n"
+        "ANIMAL: A majestic adult male Asiatic lion walks naturally through "
+        "the Gir forest in the middle-distance background. Show its "
+        "characteristic smaller mane and realistic Asiatic lion appearance. "
+        "Keep the lion clearly visible but safely separated from everyone.\n"
+        "BACKGROUND: Authentic Gir dry deciduous forest, teak trees, dry "
+        "grass and natural forest pathways.\n"
+        "PHOTOGRAPHY: Professional wildlife tourism editorial photography, "
+        "DSLR quality, an 85mm portrait lens for one person and a wider lens "
+        "for more, realistic skin texture, natural animal anatomy and "
+        "golden-hour lighting.\n"
     ),
-    "rannRoyalty": (
-        "The visitor stands on the White Rann of Kutch at sunset, the salt desert "
-        "stretching to the horizon, dressed in an elegant royal outfit with fine "
-        "Kutchi embroidery."
+    "indianLeopard": (
+        "LOCATION: Gir National Park, Gujarat.\n"
+        "Preserve every person's exact facial identity. Completely transform "
+        "everyone's clothing into dark forest-green outdoor field jackets, "
+        "charcoal hiking trousers and professional outdoor boots.\n"
+        "POSE: everyone sits or stands naturally together on and beside large "
+        "flat rocks at a forest viewpoint, relaxed, with faces turned to the "
+        "camera. A single person sits with one forearm resting on a raised "
+        "knee.\n"
+        "ANIMAL: A beautiful Indian leopard rests on a separate elevated "
+        "rocky ledge in the distant background. Its spotted coat must be "
+        "realistic and clearly recognizable. Maintain a safe distance.\n"
+        "BACKGROUND: Rocky Gir forest terrain, scattered trees, natural "
+        "stones and green vegetation.\n"
+        "PHOTOGRAPHY: Premium wildlife editorial photography, professional "
+        "DSLR, realistic leopard fur, natural skin texture and cinematic "
+        "depth of field with every face in focus.\n"
     ),
-    "garbaGlamour": (
-        "The visitor celebrates Navratri in traditional festive Gujarati Garba "
-        "attire with colourful mirror work, holding dandiya sticks, among warm "
-        "festival lights and marigold garlands."
+    "wildAss": (
+        "LOCATION: Little Rann of Kutch, Gujarat.\n"
+        "Preserve every person's exact face and identity. Replace everyone's "
+        "original clothing with stylish sand-coloured safari overshirts, "
+        "beige outdoor trousers and hiking boots, with binoculars hanging "
+        "naturally around the adults' necks.\n"
+        "POSE: everyone stands together on an elevated natural salt-earth "
+        "viewpoint, looking confidently towards the camera, one of them "
+        "holding binoculars comfortably in one hand.\n"
+        "ANIMAL: A small herd of Indian wild asses (Khur) runs naturally "
+        "across the open salt flats. Show their sandy beige coats, dark "
+        "dorsal stripes and distinctive body shapes accurately. Keep the herd "
+        "at a believable distance.\n"
+        "BACKGROUND: Vast Little Rann of Kutch salt desert, cracked earth, "
+        "distant scrubland and expansive open sky.\n"
+        "PHOTOGRAPHY: Professional wildlife travel magazine photography, DSLR "
+        "quality, realistic textures, warm morning sunlight and cinematic "
+        "depth of field.\n"
     ),
-    "royalGujarat": (
-        "The visitor wears regal traditional Gujarati clothing with rich Patan "
-        "Patola silk and tasteful jewellery, in a heritage palace courtyard with "
-        "carved stone arches."
+    "blackbuck": (
+        "LOCATION: Blackbuck National Park, Velavadar, Gujarat.\n"
+        "Preserve every person's exact facial identity and natural "
+        "appearance. Replace everyone's clothing with premium light-olive "
+        "safari shirts with rolled sleeves and dark beige outdoor trousers, "
+        "with a sophisticated outdoor watch for adults.\n"
+        "POSE: everyone walks naturally together along a grassland trail, "
+        "turning their faces towards the camera in a candid professional "
+        "editorial photograph. A single person adjusts a shirt cuff while "
+        "walking.\n"
+        "ANIMAL: A magnificent adult male blackbuck stands naturally in the "
+        "open grassland behind the whole group. Show its dark upper body, "
+        "white underparts and long spiralling horns accurately. Maintain a "
+        "natural safe distance.\n"
+        "BACKGROUND: Vast golden Velavadar grasslands, scattered shrubs and "
+        "expansive sky.\n"
+        "PHOTOGRAPHY: Professional wildlife editorial photography, DSLR "
+        "appearance, natural golden-hour lighting and realistic depth of "
+        "field.\n"
     ),
-    "unityIcon": (
-        "The visitor stands at a viewpoint with the Statue of Unity and the Narmada "
-        "river behind them under a dramatic morning sky, wearing smart modern "
-        "clothing."
+    "flamingo": (
+        "LOCATION: Nal Sarovar Bird Sanctuary, Gujarat.\n"
+        "Preserve every person's exact facial identity. Replace everyone's "
+        "original outfit with elegant cream-coloured linen outdoor shirts and "
+        "muted beige trousers, with a premium casual wristwatch for adults.\n"
+        "POSE: everyone stands together on a natural wooden wetland "
+        "observation platform, one adult's hand resting gently on the "
+        "railing, bodies slightly turned towards the water and faces towards "
+        "the camera.\n"
+        "ANIMALS: A large natural flock of greater flamingos stands and feeds "
+        "in shallow wetlands in the background. Their long pink legs, curved "
+        "bills and elegant necks must be anatomically accurate. Several birds "
+        "may be flying above the water.\n"
+        "BACKGROUND: Gujarat wetlands with reflective shallow water, reeds "
+        "and an expansive open sky.\n"
+        "PHOTOGRAPHY: Premium birdwatching travel photography, realistic "
+        "water reflections, natural feather details, sunrise lighting and "
+        "professional DSLR quality.\n"
     ),
-    "saputaraEscape": (
-        "The visitor enjoys the hill station of Saputara: misty green hills, a lake "
-        "below, soft monsoon light, wearing comfortable travel clothing."
+    "crocodile": (
+        "LOCATION: Gir river ecosystem, Gujarat.\n"
+        "Preserve every person's exact facial identity. Replace everyone's "
+        "clothing with professional dark-khaki safari vests over beige "
+        "outdoor shirts and olive cargo trousers, with camera straps for "
+        "adults.\n"
+        "POSE: everyone stands close together at a safe elevated riverbank "
+        "observation point behind natural rock, one adult holding a "
+        "professional DSLR camera comfortably at waist level.\n"
+        "ANIMAL: An Indian marsh crocodile rests naturally on the opposite "
+        "riverbank, partially beside the water. Its rough skin, long snout "
+        "and body proportions must be anatomically accurate. Maintain a "
+        "substantial stretch of water between the animal and everyone.\n"
+        "BACKGROUND: Natural Gir forest river environment, calm water, rocky "
+        "riverbanks and scattered trees.\n"
+        "PHOTOGRAPHY: Professional wildlife expedition photography, DSLR "
+        "quality, realistic water reflections and natural afternoon lighting.\n"
     ),
-    "tribalHeritage": (
-        "A respectful portrait celebrating the tribal arts of Gujarat: the visitor "
-        "wears handwoven traditional textiles with authentic craft jewellery, with "
-        "Pithora wall paintings behind. Dignified, with no face paint and no "
-        "caricature."
+    "desertFox": (
+        "LOCATION: Kutch, Gujarat.\n"
+        "Preserve every person's exact facial identity. Replace everyone's "
+        "clothing with lightweight sand-coloured adventure jackets, dark "
+        "outdoor trousers and hiking shoes.\n"
+        "POSE: everyone gathers comfortably on a natural rocky outcrop, some "
+        "crouching, sitting or standing at different heights, looking towards "
+        "the camera with confident relaxed expressions. A single person "
+        "crouches with one elbow resting on a raised knee.\n"
+        "ANIMAL: An Indian desert fox stands naturally on a separate sandy "
+        "ridge in the middle-distance background. Show its slender body, "
+        "pointed ears, narrow muzzle and bushy tail accurately.\n"
+        "BACKGROUND: Authentic Kutch semi-arid desert landscape, golden sand, "
+        "rocky terrain and sparse thorny bushes.\n"
+        "PHOTOGRAPHY: Professional wildlife travel editorial photography, "
+        "realistic fur texture, golden sunset lighting and natural depth of "
+        "field.\n"
     ),
-    "heritageLegacy": (
-        "The visitor stands among the carved sandstone pillars and steps of a "
-        "historic Gujarati stepwell, shafts of warm sunlight, wearing classic "
-        "elegant Indian clothing."
+    "bustard": (
+        "LOCATION: Kutch, Gujarat.\n"
+        "Preserve every person's exact facial identity. Completely replace "
+        "everyone's original outfit with premium beige wildlife explorer "
+        "shirts, olive outdoor trousers and hiking boots, with binoculars for "
+        "adults.\n"
+        "POSE: everyone stands together beside a natural grassland "
+        "observation trail, looking confidently towards the camera, one of "
+        "them holding binoculars in one hand.\n"
+        "ANIMAL: A magnificent Great Indian Bustard walks naturally through "
+        "the open grassland in the middle-distance background. Show its tall "
+        "body, long legs, pale head, brown upper body and distinctive black "
+        "markings accurately. The bird must be clearly recognizable and at a "
+        "safe distance.\n"
+        "BACKGROUND: Authentic Kutch grassland ecosystem with dry grasses, "
+        "scattered shrubs and open sky.\n"
+        "PHOTOGRAPHY: Professional wildlife documentary photography, DSLR "
+        "quality, realistic bird anatomy, natural sunlight and cinematic "
+        "depth of field.\n"
     ),
-    "forestExplorer": (
-        "The visitor is on a nature adventure in a lush Gujarat forest with tall "
-        "trees, birds and dappled light, wearing outdoor explorer clothing."
+    "chinkara": (
+        "LOCATION: Hingolgadh Wildlife Sanctuary, Gujarat.\n"
+        "Preserve every person's exact facial identity and appearance. "
+        "Replace everyone's original clothing with stylish light-brown safari "
+        "overshirts and cream outdoor trousers, with a premium wristwatch for "
+        "adults.\n"
+        "POSE: everyone sits naturally on and stands around a rustic wooden "
+        "wildlife observation bench, looking towards the camera with relaxed "
+        "confident smiles. A single person sits with both hands resting on "
+        "their thighs.\n"
+        "ANIMALS: A small group of Chinkara (Indian gazelle) grazes naturally "
+        "in the open grassland behind the whole group. Show their slender "
+        "bodies, sandy coats, distinctive facial markings and curved horns "
+        "accurately. Maintain a safe natural distance.\n"
+        "BACKGROUND: Semi-arid Gujarat grassland, golden grasses, scattered "
+        "shrubs and distant trees.\n"
+        "PHOTOGRAPHY: Professional luxury wildlife tourism photography, DSLR "
+        "quality, natural golden-hour lighting and realistic depth of field.\n"
     ),
-    "festivalOfKites": (
-        "The visitor celebrates Uttarayan on a rooftop, holding a kite spool, a "
-        "bright blue sky full of colourful kites behind, wearing cheerful festive "
-        "clothing."
+    "slothBear": (
+        "LOCATION: Jessore Sloth Bear Sanctuary, Gujarat.\n"
+        "Preserve every person's exact facial identity. Completely replace "
+        "everyone's original clothing with premium dark-olive wildlife "
+        "explorer jackets, neutral outdoor shirts, beige cargo trousers and "
+        "hiking boots.\n"
+        "POSE: everyone stands naturally together on a forest observation "
+        "trail, bodies slightly angled and faces looking directly towards the "
+        "camera, one of them holding a small wildlife field notebook.\n"
+        "ANIMAL: A wild Indian sloth bear walks naturally through a distant "
+        "forest clearing. Show its shaggy black coat, pale muzzle, "
+        "distinctive pale chest marking and natural body proportions "
+        "accurately. Keep the animal safely separated from everyone.\n"
+        "BACKGROUND: Dry deciduous forest inspired by Jessore Sanctuary, "
+        "rocky terrain, natural forest pathways, trees and shrubs.\n"
+        "PHOTOGRAPHY: Premium wildlife documentary photography, professional "
+        "DSLR, realistic fur texture, natural forest lighting and cinematic "
+        "depth of field.\n"
+    ),
+    "indianWolf": (
+        "LOCATION: Velavadar grasslands, Gujarat.\n"
+        "Transform everyone into visitors on a premium, photorealistic wildlife "
+        "safari portrait. Dress every visitor in sophisticated neutral-toned "
+        "safari clothing with natural fabrics and realistic details.\n"
+        "POSE: everyone stands together in the foreground on the grassland, "
+        "relaxed, with faces towards the camera.\n"
+        "ANIMAL: An Indian grey wolf stands confidently on a slightly "
+        "elevated patch of earth in the middle distance. Its ears are alert, "
+        "its body naturally positioned and its gaze directed towards the open "
+        "grassland.\n"
+        "BACKGROUND: A cinematic golden-hour atmosphere, with tall golden "
+        "grasses, a beautiful open horizon and soft sunlight.\n"
+        "PHOTOGRAPHY: Luxury wildlife magazine photoshoot, natural "
+        "perspective, professional DSLR photography, realistic skin texture "
+        "and detailed animal fur.\n"
+    ),
+    "stripedHyena": (
+        "LOCATION: Gir, Gujarat, in the dry deciduous forest.\n"
+        "Transform everyone into visitors in a cinematic wildlife portrait. "
+        "Dress every visitor in elegant earthy safari outfits.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: A realistic striped hyena walks naturally along a rocky "
+        "forest trail in the middle distance. Its distinctive striped coat, "
+        "natural body proportions and facial details must be realistic.\n"
+        "BACKGROUND: Dry forest trees, scattered rocks, warm sunlight and "
+        "natural shadows.\n"
+        "PHOTOGRAPHY: Cinematic wildlife documentary, premium outdoor fashion "
+        "photography, realistic lighting, professional composition.\n"
+    ),
+    "nilgai": (
+        "LOCATION: Balaram Ambaji, Gujarat, in the woodland landscape.\n"
+        "Transform everyone into visitors in a premium wildlife portrait. "
+        "Dress every visitor in elegant outdoor outfits inspired by earthy "
+        "Indian safari fashion.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: A majestic male nilgai stands sideways in the natural "
+        "background near a cluster of trees. Its blue-grey coat, slender legs "
+        "and natural anatomy must be accurately represented.\n"
+        "BACKGROUND: A lush but naturally dry woodland with soft morning "
+        "light.\n"
+        "PHOTOGRAPHY: Professional nature magazine portrait, cinematic depth, "
+        "realistic colors and detailed textures.\n"
+    ),
+    "fourHornedAntelope": (
+        "LOCATION: Jambughoda, Gujarat, in the green forest landscape.\n"
+        "Transform everyone into visitors in a realistic wildlife photography "
+        "portrait. Dress every visitor in premium forest-inspired outdoor "
+        "clothing.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: A four-horned antelope stands naturally between forest "
+        "vegetation in the middle distance. Its four horns must be "
+        "anatomically accurate and clearly visible.\n"
+        "BACKGROUND: Layered greenery, filtered sunlight, natural forest "
+        "shadows and an elegant cinematic atmosphere.\n"
+        "PHOTOGRAPHY: Luxury nature photography, sophisticated framing, "
+        "photorealistic wildlife details.\n"
+    ),
+    "pangolin": (
+        "LOCATION: Shoolpaneshwar, Gujarat, in the forest environment.\n"
+        "Transform everyone into visitors in a premium wildlife portrait. "
+        "Dress every visitor in tasteful premium outdoor clothing with "
+        "natural earthy colors.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: An Indian pangolin walks naturally across the forest floor "
+        "in the middle distance. Its distinctive overlapping protective "
+        "scales, long tail and body proportions must be accurate. Do not make "
+        "it look like an armoured fantasy creature.\n"
+        "BACKGROUND: A beautiful forest setting with textured soil, fallen "
+        "leaves and soft sunlight filtering through trees.\n"
+        "PHOTOGRAPHY: Cinematic wildlife documentary, realistic nature "
+        "photography, professional editorial composition.\n"
+    ),
+    "jungleCat": (
+        "LOCATION: Gir, Gujarat, in the dry forest.\n"
+        "Transform everyone into visitors in a realistic cinematic wildlife "
+        "portrait. Dress every visitor in premium safari-inspired clothing.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: An Indian jungle cat sits naturally on a low rocky surface "
+        "surrounded by dry grass. Give it an alert but relaxed expression, "
+        "with accurate ears, fur patterns, body proportions and natural "
+        "anatomy.\n"
+        "BACKGROUND: A warm forest background with beautiful natural light "
+        "and realistic depth.\n"
+        "PHOTOGRAPHY: Professional wildlife magazine, cinematic outdoor "
+        "portrait, detailed realistic fur and skin.\n"
+    ),
+    "goldenJackal": (
+        "LOCATION: Gir, Gujarat, in the natural landscape.\n"
+        "Transform everyone into visitors in a premium outdoor wildlife "
+        "portrait. Dress every visitor in stylish neutral safari clothing.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: An Indian golden jackal stands naturally on a forest trail, "
+        "looking slightly towards the camera. Its golden-brown coat, facial "
+        "structure and body proportions must be realistic.\n"
+        "BACKGROUND: An atmospheric background of dry forest vegetation, warm "
+        "sunlight and natural depth.\n"
+        "PHOTOGRAPHY: Luxury wildlife editorial, professional DSLR portrait, "
+        "cinematic golden-hour lighting.\n"
+    ),
+    "skimmer": (
+        "LOCATION: Khijadia Bird Sanctuary, Gujarat, a wetland.\n"
+        "Transform everyone into visitors in a beautiful cinematic wetland "
+        "wildlife portrait. Dress every visitor in elegant nature-inspired "
+        "outdoor clothing.\n"
+        "POSE: everyone stands together in the foreground on the shore, "
+        "relaxed, with faces towards the camera.\n"
+        "ANIMAL: An Indian skimmer flies naturally just above the water in "
+        "the middle distance, with its distinctive long lower mandible and "
+        "black-and-white plumage accurately represented.\n"
+        "BACKGROUND: A peaceful wetland setting with reflective water, "
+        "distant vegetation, soft morning mist and natural sunlight.\n"
+        "PHOTOGRAPHY: Premium bird photography combined with luxury family "
+        "portrait photography, professional composition and photorealistic "
+        "details.\n"
+    ),
+    "dalmatianPelican": (
+        "LOCATION: the wetlands near Porbandar, Gujarat.\n"
+        "Transform everyone into visitors in a sophisticated wildlife "
+        "portrait. Dress every visitor in refined coastal-inspired outdoor "
+        "clothing in neutral and soft earthy colors.\n"
+        "POSE: everyone stands together in the foreground, relaxed, with "
+        "faces towards the camera.\n"
+        "ANIMAL: A Dalmatian pelican stands naturally near the water in the "
+        "background. Its large body, distinctive bill, pouch and feather "
+        "texture must be realistic and anatomically accurate.\n"
+        "BACKGROUND: A beautiful wetland environment with calm reflective "
+        "water, distant birds and warm early-morning sunlight.\n"
+        "PHOTOGRAPHY: Luxury travel magazine, professional wildlife "
+        "photography, cinematic composition and realistic colors.\n"
+    ),
+    "sarusCrane": (
+        "LOCATION: Thol Lake, Gujarat.\n"
+        "Transform everyone into visitors in a breathtaking cinematic "
+        "wildlife portrait. Dress every visitor in premium elegant outdoor "
+        "clothing with subtle nature-inspired colors.\n"
+        "POSE: everyone stands together in the foreground on the shore, "
+        "relaxed, with faces towards the camera.\n"
+        "ANIMAL: A pair of elegant Sarus cranes stand naturally in the "
+        "shallow wetland in the middle distance. Their tall bodies, long "
+        "legs, grey plumage and distinctive red heads must be accurately "
+        "represented.\n"
+        "BACKGROUND: A beautiful wetland with shallow reflective water, "
+        "distant vegetation and soft sunrise lighting.\n"
+        "PHOTOGRAPHY: Premium nature and travel magazine photoshoot, "
+        "cinematic atmosphere, realistic wildlife and professional portrait "
+        "composition.\n"
     ),
 }
 
 
-def build_prompt(template_id: str) -> str:
-    return IDENTITY + SCENES[template_id] + STYLE
+MAX_PEOPLE = 8  # maxPeople in src/data/eventConfig.js
+
+
+def stated_count(people: int) -> str:
+    who = "1 person is" if people == 1 else f"{people} people are"
+    return (
+        f"STATED NUMBER OF PEOPLE: the visitor says {who} in this photograph. "
+        "Find everyone, including children and anyone at an edge or partly "
+        f"hidden, and show exactly {people} in the result. Never add someone "
+        "who is not in the photograph to reach this number.\n"
+    )
+
+
+def build_prompt(prompts: dict[tuple[str, str], str], template_id: str, experience: str, people: int) -> str:
+    """The prompt file for this animal and experience; a family also gets its count.
+
+    A single or duo prompt already fixes the number of people. There is no fallback:
+    an animal or experience without a file is an error.
+    """
+    text = prompts[(template_id, experience)]
+    return stated_count(people) + text if experience == "family" else text

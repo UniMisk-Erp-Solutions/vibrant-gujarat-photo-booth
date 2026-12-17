@@ -34,10 +34,10 @@ full screen and opens template selection.
 the PWA updater (which applies new versions only while this screen is idle).
 
 ## [Template selection and preview](docs/template-selection.md)
-**Covers:** template data, carousel, preview, placeholder artwork and how to add
-real photos.
-**How it works:** the card in the middle of the carousel is selected; its index
-is kept in navigation state.
+**Covers:** template data, the scrollable grid, preview, licensed photographs and
+how to add real photos.
+**How it works:** the visitor scrolls the two-column grid and taps a card; its
+index is kept in navigation state.
 **Purpose:** choose the theme for the portrait.
 **Interacts with:** localization for names, the camera (photo is tagged with the
 template id) and AI processing (receives that id).
@@ -50,7 +50,8 @@ text.
 **Interacts with:** every screen; the end of a visit restores English.
 
 ## [Camera capture](docs/camera-capture.md)
-**Covers:** permission, countdown, capture, review, errors, settings and privacy.
+**Covers:** permission, countdown, capture, review, retake, errors, settings and
+privacy.
 **How it works:** `getUserMedia` stream, 5-second countdown, one PNG frame held
 in memory.
 **Purpose:** take the source photo without the visitor touching the screen.
@@ -66,19 +67,61 @@ clears the visit and returns to the welcome screen.
 cleanup) and every feature that registers session resources.
 
 ## [AI processing screen and service](docs/ai-processing.md)
-**Covers:** the waiting screen, mock and `api` modes, the output shape, errors,
+**Covers:** the waiting screen, real and demo modes, booth notices, the output shape, errors,
 cancellation and timeout.
 **How it works:** screens call `transformPhoto()`, which uses the on-tablet mock
-or the backend client, as set by `VITE_AI_MODE`.
+or the backend client, as set by `VITE_AI_MODE`. Real AI is the default; the mock
+works only in development and is always labelled.
 **Purpose:** keep the screens independent of where the portrait is made.
 **Interacts with:** the camera photo, the result screen, the inactivity hold,
 session cleanup and the AI generation backend.
+
+## [Wildlife templates](docs/wildlife-templates.md)
+**Covers:** the twenty wildlife experiences (the original ten plus wolf, hyena,
+nilgai, four-horned antelope, pangolin, jungle cat, jackal, skimmer, Dalmatian
+pelican and sarus crane), the ID-to-prompt map, how prompts are assembled, the
+animal photographs and where each was taken, checks and limits.
+**How it works:** a template ID chosen on screen selects the prompt with the same
+ID on the backend.
+**Purpose:** Gujarat wildlife photoshoot portraits.
+**Interacts with:** template selection, localization and the AI generation backend.
+
+## [Face check](docs/face-check.md)
+**Covers:** the server-side check that a photograph shows a face, the `no_face` answer, the `noFace` message in three languages, the `REQUIRE_FACE` setting, limits and tests.
+**How it works:** `backend/app/faces.py` runs two OpenCV frontal-face detectors on the prepared photo before the usage limits and WaveSpeed; with none found the server answers 422 `no_face`, so nothing is paid for, and the processing screen shows an error with only a way back to retake.
+**Purpose:** stop an empty camera view from producing a portrait of an invented stranger.
+**Interacts with:** the generation endpoint in `backend/app/main.py`, `src/services/aiClient.js`, the processing page, the localization files and the backend tests.
+
+## [Gujarat photograph audit](docs/gujarat-photo-audit.md)
+**Covers:** an audit of the ten photographs added for templates 11-20 (where each was taken, its licence, whether it is wild) and proposed Gujarat replacements, with a pictured HTML copy (`docs/gujarat-photo-audit.html`).
+**How it works:** each file's Wikimedia Commons description, categories, GPS and camera data were read to decide its origin; nothing was downloaded or replaced. It finds one captive photo (hyena, Sudan), several from other states, and three templates (four-horned antelope, pangolin, skimmer) with no acceptable Gujarat photo.
+**Purpose:** keep the wildlife photographs true to Gujarat, with correct credit, before any file is changed.
+**Interacts with:** `src/data/photos.js`, `src/assets/images/CREDITS.md` and the template docs, which change only after approval.
+
+## [Number of people](docs/people-count.md)
+**Covers:** the "how many people" list, the `X-People-Count` header, the prompt
+line it adds, its limits and tests.
+**How it works:** the preview screen requires a number from 1 to 8; the backend
+accepts only those values and tells the model to show exactly that many people.
+**Purpose:** reduce people being left out of group portraits.
+**Interacts with:** template preview, the transform service, the generation
+endpoint, `prompts.py` and the duplicate-request fingerprint.
+
+## [Couples, families and groups](docs/multi-person.md)
+**Covers:** why people disappeared, the group rules in all ten prompts, the camera's
+2:3 crop, one-to-four-person tests and their limits.
+**How it works:** shared blocks ask the model to count, keep and re-dress everyone.
+**Purpose:** portraits of more than one person.
+**Interacts with:** wildlife templates, camera capture and the AI generation backend.
+
+## [Prompt redesign proposal](docs/prompt-redesign-proposal.md)
+**Covers:** an earlier prompt proposal for the old themes. Superseded, never used.
 
 ## [AI generation backend](docs/ai-generation-backend.md)
 **Covers:** setup, files, endpoints, modes, the WaveSpeed request, the enforced
 1K 2:3 PNG output, cost
 protection, privacy, the non-billable key and model check, the measured results of
-the first real generation, how to enable paid generation and automated tests.
+both real generations, the free `npm run check-ai` check, how to enable paid generation, the 10 template prompts and automated tests.
 **How it works:** validates and cleans the photo, adds the template's prompt,
 submits once to WaveSpeed, polls, and holds the image in memory for the kiosk.
 **Purpose:** real AI portraits without exposing the key or prompts, with strict
@@ -104,12 +147,42 @@ screens.
 **Interacts with:** localization and the camera flow.
 
 ## [Result, QR download and print](docs/result-delivery.md)
-**Covers:** the result screen, photo framing, QR placeholder, print preview, image
-size and print density, and remaining work.
-**How it works:** shows the processed image; download and print state that they
-are not available yet.
-**Purpose:** define where delivery features will plug in.
-**Interacts with:** AI processing (source of the result) and session cleanup.
+**Covers:** the result screen, sample labelling, one portrait per visit, image size.
+**How it works:** shows the processed image and leads to the QR and print screens.
+**Purpose:** hand the visitor their portrait.
+**Interacts with:** AI processing (source of the result), QR download, printing and
+session cleanup.
+
+## [QR download](docs/qr-download.md)
+**Covers:** link creation, the phone page, expiry, configuration, and local testing
+with `npm run booth` (`backend/run_local.py`).
+**How it works:** the backend saves the PNG under a hashed random token, returns a
+QR code, and serves it at `/d/<token>` until it expires.
+**Purpose:** let visitors keep the original portrait without exposing anything else.
+**Interacts with:** the AI generation backend, `DownloadPage.jsx` and tablet access.
+
+## [Printing](docs/printing.md)
+**Covers:** the print screen, the 4 x 6 stylesheet, hardware and limits.
+**How it works:** the device print dialog prints a sheet holding only the portrait.
+**Purpose:** a physical keepsake without cropping faces.
+**Interacts with:** the result, the inactivity hold and a future Flutter bridge.
+
+## [Booth connection](docs/booth-connection.md)
+**Covers:** the "not reachable" bug, starting the backend, health check, failure
+messages, timeouts and pairing.
+**How it works:** `npm run dev` starts the backend when none answers
+(`dev/startBackend.js`, including the QR download pages);
+`services/aiClient.js` turns each kind of failure into its
+own message.
+**Purpose:** make a connection fault obvious and easy to fix.
+**Interacts with:** AI processing, the AI generation backend, QR download and
+tablet access.
+
+## [Application audit](docs/audit.md)
+**Covers:** findings of the 12 December 2026 review, causes and what was already
+correct.
+**Purpose:** explain why the fixes were made.
+**Interacts with:** the feature documents it links to.
 
 ## [Installable app (PWA)](docs/pwa.md)
 **Covers:** manifest, icons, caching rules, update timing, testing and Android
@@ -131,6 +204,9 @@ tablet.
 **Interacts with:** the PWA build.
 
 ## [Photo credits](src/assets/images/CREDITS.md)
-**Covers:** source, author and licence of the three photographs.
+**Covers:** source, author and licence of the twelve photographs.
 **Purpose:** meet the CC BY-SA attribution terms.
 **Interacts with:** welcome screen and template cards, which display the credits.
+
+## docs/poster-upscale-10000px.md
+Covers the one-off upscale of two Nal Sarovar poster backgrounds (1254x2000 and 1359x2000 WebP) to 10,000 px on the long side using Pillow Lanczos, saved as lossless PNG in `exports/` (6270x10000 and 6795x10000). Purpose: large-format print use. It is a standalone asset task with no interaction with the kiosk app code; note it is a plain resample and adds no real detail.

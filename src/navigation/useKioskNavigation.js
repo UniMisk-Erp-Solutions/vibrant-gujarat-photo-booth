@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { fixedPeople, isValidPeople } from '../data/experiences.js';
 import { TEMPLATES } from '../data/templates.js';
 import {
   createSessionObjectUrl,
@@ -12,6 +13,29 @@ import { SCREENS } from './screens.js';
 export function useKioskNavigation() {
   const [screen, setScreen] = useState(SCREENS.welcome);
   const [templateIndex, setTemplateIndex] = useState(0);
+  // 'single', 'duo' or 'family'; null until chosen. Kept for the whole visit.
+  const [experience, setExperience] = useState(null);
+  // How many people will be in the photo: fixed by Single and Duo, chosen for a
+  // Family, and null until then
+  const [people, setPeopleState] = useState(null);
+
+  // Choosing the same experience again keeps a family's count; a different one
+  // starts again, so Single can never keep a count of 3
+  const chooseExperience = useCallback(
+    (next) => {
+      if (next === experience) return;
+      setExperience(next);
+      setPeopleState(fixedPeople(next));
+    },
+    [experience],
+  );
+
+  const setPeople = useCallback(
+    (count) => {
+      if (isValidPeople(experience, count)) setPeopleState(count);
+    },
+    [experience],
+  );
   // The visitor's photo, held in memory only: { blob, url, width, height, templateId }
   const [photo, setPhoto] = useState(null);
 
@@ -43,6 +67,8 @@ export function useKioskNavigation() {
   const restart = useCallback(() => {
     endSession();
     setTemplateIndex(0);
+    setExperience(null);
+    setPeopleState(null);
     setPhoto(null);
     setResult(null);
     setScreen(SCREENS.welcome);
@@ -55,6 +81,10 @@ export function useKioskNavigation() {
     templateIndex,
     selectTemplate: setTemplateIndex,
     template: TEMPLATES[templateIndex],
+    experience,
+    chooseExperience,
+    people,
+    setPeople,
     photo,
     savePhoto,
     discardPhoto,

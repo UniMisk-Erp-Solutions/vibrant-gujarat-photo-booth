@@ -4,7 +4,7 @@ import { useSessionHold } from './useSessionHold.js';
 
 // Runs one transformation for as long as the calling screen is mounted. Leaving
 // the screen cancels it. The kiosk cannot time out while a request is running.
-export function useTransformation({ photo, templateId, onComplete }) {
+export function useTransformation({ photo, templateId, experience, people, onComplete }) {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState(null);
   const onCompleteRef = useRef(onComplete);
@@ -19,7 +19,7 @@ export function useTransformation({ photo, templateId, onComplete }) {
     // Deferred by a tick, so an effect that React immediately repeats cancels
     // before anything is sent and the backend receives one request only.
     const start = setTimeout(() => {
-      transformPhoto({ photo, templateId, signal }).then(
+      transformPhoto({ photo, templateId, experience, people, signal }).then(
         (result) => {
           if (!signal.aborted) onCompleteRef.current(result);
         },
@@ -35,7 +35,7 @@ export function useTransformation({ photo, templateId, onComplete }) {
       clearTimeout(start);
       controller.abort();
     };
-  }, [photo, templateId, attempt]);
+  }, [photo, templateId, experience, people, attempt]);
 
   const retry = useCallback(() => {
     setError(null);

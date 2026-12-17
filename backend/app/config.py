@@ -2,20 +2,23 @@
 
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .auth import MIN_TOKEN_LENGTH
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+VARIATIONS_DIR = BACKEND_DIR.parent / "wildlife-template-variations"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    # "mock" never contacts WaveSpeed. "wavespeed" also needs the switch below.
-    ai_provider: Literal["mock", "wavespeed"] = "mock"
+    # "wavespeed" makes real portraits and also needs the switch below. "mock" is
+    # for tests and development only, and must be asked for.
+    ai_provider: Literal["mock", "wavespeed"] = "wavespeed"
     paid_generation_enabled: bool = False
     wavespeed_api_key: SecretStr = SecretStr("")
     # Pairing code for tablets. Paid generation stays off without a long one.
@@ -27,6 +30,13 @@ class Settings(BaseSettings):
     max_concurrent_generations: int = Field(2, ge=1)
     max_attempts_per_photo: int = Field(2, ge=1)
 
+    # Where the 60 prompt files are (see variations.py)
+    prompt_variations_path: Path = VARIATIONS_DIR
+
+    # Turns away a photograph with no face in it, before anything is paid for.
+    # Only tests and the fake-camera browser runs switch it off.
+    require_face: bool = True
+
     job_timeout_seconds: float = 150
     poll_interval_seconds: float = 2
     result_ttl_seconds: float = 600
@@ -36,6 +46,21 @@ class Settings(BaseSettings):
     # Host names the API answers to; blocks DNS-rebinding from other web pages
     allowed_hosts: str = "localhost,127.0.0.1"
     database_path: Path = BACKEND_DIR / "data" / "usage.db"
+
+    # QR download. The address visitors' phones use to reach the download pages,
+    # such as https://booth.example.com. Empty means QR download is not set up.
+    public_base_url: str = ""
+    download_ttl_minutes: float = Field(60, gt=0, le=7 * 24 * 60)
+    share_path: Path = BACKEND_DIR / "data" / "shares"
+
+    @field_validator("public_base_url")
+    @classmethod
+    def web_address(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        parts = urlsplit(value)
+        if value and (parts.scheme not in ("http", "https") or not parts.hostname or parts.query or parts.fragment):
+            raise ValueError("PUBLIC_BASE_URL must be an http or https address")
+        return value
 
     @property
     def auth_required(self) -> bool:

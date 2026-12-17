@@ -58,6 +58,10 @@
   line-height: 1.4;
 }
 
+.preview__location {
+  font-weight: 700;
+}
+
 .preview__description {
   color: var(--color-sand);
   font-size: 1.2rem;
@@ -72,4 +76,39 @@
   margin-top: var(--space-1);
   color: rgb(250 247 240 / 0.7);
   font-size: 0.9rem;
+}
+
+.preview__people {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  width: min(100%, 34rem);
+  margin-bottom: var(--space-2);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.preview__people select {
+  flex: 1 0 8rem;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 2px solid rgb(233 221 201 / 0.55);
+  border-radius: var(--radius-pill);
+  background: var(--color-night);
+  color: var(--color-cream);
+  font: inherit;
+}
+
+.preview .button:disabled {
+  cursor: default;
+  filter: grayscale(0.6);
+  opacity: 0.5;
+  transform: none;
+}
+
+.preview .button:disabled::after {
+  display: none;
 }

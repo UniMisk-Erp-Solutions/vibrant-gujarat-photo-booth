@@ -7,7 +7,11 @@ Take one photograph of the visitor with the front camera, automatically.
 1. `LiveCamera` mounts and `useCamera` requests the front camera.
 2. Once the picture is live, `useCountdown` counts down 5 seconds.
 3. `capturePhoto()` copies the frame at the camera's own resolution as lossless
-   PNG.
+   PNG. A frame wider than 2:3 is cropped at the sides, matching the live preview
+   and the portrait and keeping the face large.
+
+On the review screen the visitor can press "Continue" or "Retake Photo". Retake
+discards the photo and opens the camera again.
 4. "Capture!" and a flash show for 0.7 s, then `PhotoReview` shows the photo and
    the camera switches off.
 

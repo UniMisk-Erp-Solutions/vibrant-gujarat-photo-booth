@@ -8,8 +8,8 @@ Install the kiosk on the Android tablet and let it start without a network.
   "Gujarat Booth", standalone, portrait, theme `#244A3B`, background `#FAF7F0`.
 - Icons in `public/icons` (192, 512, maskable 512).
 - The service worker pre-caches build files only. There is no runtime caching, so
-  photos, results, links and API responses are never stored. `/api/` is excluded
-  from the offline fallback.
+  photos, results, links and API responses are never stored. `/api/` and `/d/` are
+  excluded from the offline fallback.
 - `services/pwaService.js` and `hooks/useAppUpdate.js` apply a new version only
   on an untouched welcome screen, checking hourly.
 

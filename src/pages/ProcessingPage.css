@@ -135,7 +135,8 @@
   animation: none;
 }
 
-.has-error .processing__light {
+.has-error .processing__light,
+.has-error .processing__rangoli {
   display: none;
 }
 

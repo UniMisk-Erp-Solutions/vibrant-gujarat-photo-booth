@@ -10,6 +10,11 @@ booth.example.com {
 		reverse_proxy 127.0.0.1:8000
 	}
 
+	# Download pages opened by the QR code
+	handle /d/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
 	handle {
 		root * "C:/path/to/the/project/dist"
 		try_files {path} /index.html

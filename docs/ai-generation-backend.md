@@ -14,7 +14,8 @@ python -m venv backend/.venv
 backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
 backend/.venv/Scripts/python -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000
 ```
-Start the frontend with `VITE_AI_MODE=api` in `.env.local`, then `npm run dev`.
+Or `npm run api`. `npm run dev` starts it by itself if it is not running
+([booth connection](booth-connection.md)).
 Vite forwards `/api` to port 8000. Run **one** server process: jobs are held in
 its memory.
 
@@ -30,15 +31,19 @@ its memory.
 | `backend/app/prompts.py` | One fixed prompt per template ID |
 | `backend/app/config.py` | Settings from `backend/.env` |
 | `backend/app/auth.py` | Tablet pairing |
+| `backend/app/shares.py`, `download.py`, `share_server.py` | [QR download](qr-download.md) |
+| `backend/app/logs.py` | Keeps private addresses out of access logs |
 
 ## API
 | Method and path | Result |
 | --------------- | ------ |
-| `POST /api/generations` | Body: PNG or JPEG. Headers `X-Template-Id`, `X-Request-Id`. Returns `{id, status, error, placeholder}` |
+| `POST /api/generations` | Body: PNG or JPEG. Headers `X-Template-Id`, `X-Request-Id`, `X-Session-Id` (required when paid), `X-People-Count` (optional, 1 to 8, see [people-count.md](people-count.md)). Returns `{id, status, error, placeholder, template}` |
 | `GET /api/generations/{id}` | Status: `processing`, `succeeded`, `failed` |
 | `GET /api/generations/{id}/image` | The portrait, `no-store` |
 | `DELETE /api/generations/{id}` | Forgets the image |
-| `GET /api/health` | Provider and whether paid generation is on |
+| `GET /api/health` | Provider, paid generation, this device paired, downloads set up |
+| `POST /api/generations/{id}/link` | A temporary download address and QR code |
+| `GET /d/{token}` | The visitor's download page |
 | `GET`, `POST /api/pair` | Staff page that pairs a tablet |
 
 The generation endpoints answer 401 to an unpaired device when a pairing code is
@@ -47,8 +52,8 @@ needed. See [tablet access](tablet-access.md).
 ## Modes
 | `AI_PROVIDER` | `PAID_GENERATION_ENABLED` | Behaviour |
 | ------------- | ------------------------- | --------- |
-| `mock` (default) | any | Tinted copy of the photo, no network |
-| `wavespeed` | `false` (default) | Refused with `unavailable` |
+| `mock` (tests and development) | any | Tinted copy of the photo, no network, labelled as demo |
+| `wavespeed` (default) | `false` (default) | Refused with `unavailable` |
 | `wavespeed` | `true`, key and `KIOSK_TOKEN` set | Paid generation, for paired devices |
 
 ## Request sent to WaveSpeed
@@ -71,6 +76,12 @@ The documentation lists no output-count setting.
 
 ## Cost protection
 - A submit is **never retried automatically**.
+- **One paid generation per visit.** A second photo or template in the same visit
+  gets the first portrait; once the server has forgotten it, the answer is `used`.
+  A request that cannot have been charged (not sent, or refused with a 4xx) does
+  not count. Reloading the app starts a new visit; the daily limit still applies.
+- A timeout before WaveSpeed returned a task ID blocks that photo, as it may have
+  been charged.
 - The same photo and template return the existing job.
 - A task already submitted is collected again (for an hour) instead of bought
   again, including after a restart or a kiosk timeout.
@@ -81,7 +92,8 @@ The documentation lists no output-count setting.
 
 ## Privacy and security
 - Photos and results stay in memory; results expire after 10 minutes or when the
-  visit ends.
+  visit ends. The one exception is a portrait with a download link, kept on disk
+  until the link expires.
 - Photos are resized to at most 2048 px and stripped of metadata before sending.
 - Logs and `backend/data/usage.db` hold no photo, URL or key. Job IDs are
   redacted from access logs.
@@ -113,7 +125,14 @@ set for this test only. Both became the fixed output afterwards.
 The Base64 data URI was accepted. Likeness was judged by eye on one photo only.
 The result is kept in `backend/data/test-results/`, which Git ignores.
 
-## Enabling paid generation again
+## Check real AI without spending
+`npm run check-ai` (`backend/check_ai.py`) reports the provider, the paid switch,
+the pairing code, the 10 prompts and the fixed output, and asks WaveSpeed for the
+balance and model list. It starts no generation and never prints the key.
+While the booth runs, `/api/health` should show `"provider":"wavespeed"` and
+`"paid_generation":true`.
+
+## Enabling paid generation
 Set `AI_PROVIDER=wavespeed`, `PAID_GENERATION_ENABLED=true` and a `KIOSK_TOKEN` in
 `backend/.env`, choose a `DAILY_GENERATION_LIMIT`, restart the backend, and pair
 the tablet or browser at `/api/pair`.
@@ -125,3 +144,29 @@ Still unconfirmed: likeness across different people, lighting and templates.
 backend/.venv/Scripts/python -m pytest backend/tests
 npm test
 ```
+
+## Templates and prompts
+`backend/app/prompts.py` holds one wildlife scene for each of the 10 templates
+([list](wildlife-templates.md)), between a shared identity and clothing block and a
+shared block of animal, photography, output and "avoid" rules. A test sends all 10
+through the backend and checks each gets its own prompt, the captured photo and
+`1k` / `2:3` / `png`. How well the real model follows them, and how close the
+likeness is, can only be judged from paid test portraits. Both real tests below
+used the earlier prompts.
+
+## Second real test (12 December 2026)
+One generation, `rannRoyalty`, from a photo taken in the app, with the fixed output
+and the current prompt.
+
+| Measure | Result |
+| ------- | ------ |
+| Submits / outputs | 1 / 1 |
+| Output | 836 x 1254 PNG, 1.3 MB |
+| Time | 22.7 s inference, 28.5 s from submit to completion |
+| Cost | $0.0266 |
+
+Seen in the result: a photorealistic Rann sunset scene with an embroidered navy
+kurta, natural hands, no text or watermark. The outfit is restrained rather than
+royal, and the model made up the body below the chest, which the photo did not show.
+Paid generation was switched off afterwards. The image is in
+`backend/data/test-results/`, which Git ignores.

@@ -1,0 +1,185 @@
+.experience {
+  background: radial-gradient(ellipse at 50% 45%, rgb(36 74 59 / 0.75), rgb(36 74 59 / 0) 70%);
+}
+
+.experience__heading {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.experience__heading h1 {
+  font-family: var(--font-display);
+  font-size: min(2.8rem, 7.4cqw);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:lang(gu) .experience__heading h1,
+:lang(hi) .experience__heading h1 {
+  font-size: min(2.2rem, 6cqw);
+  line-height: 1.4;
+}
+
+.experience__heading p {
+  margin-top: var(--space-1);
+  color: var(--color-sand);
+  font-size: 1.1rem;
+  text-wrap: balance;
+}
+
+/* Three wide cards share the height that is left */
+.experience__list {
+  flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-3);
+  list-style: none;
+}
+
+.experience__item {
+  min-height: 0;
+  animation: experience-in 520ms ease both;
+  animation-delay: calc(var(--order) * 110ms + 150ms);
+}
+
+@keyframes experience-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.experience__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid rgb(233 221 201 / 0.3);
+  border-radius: var(--radius);
+  background: var(--color-night);
+  color: var(--color-cream);
+  text-align: start;
+  transform: scale(0.98);
+  transition:
+    transform 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.experience__card:active {
+  transform: scale(0.95);
+}
+
+.experience__card[aria-pressed='true'] {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 3px var(--color-terracotta);
+  transform: scale(1);
+}
+
+.experience__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+  transition:
+    opacity 240ms ease,
+    transform 600ms ease;
+}
+
+.experience__card[aria-pressed='true'] .experience__image {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+/* Darkens the left, where the words sit, and the foot */
+.experience__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(11 30 23 / 0.88) 0%, rgb(11 30 23 / 0.55) 45%, rgb(11 30 23 / 0) 80%),
+    linear-gradient(to top, rgb(11 30 23 / 0.7), rgb(11 30 23 / 0) 55%);
+}
+
+.experience__chosen {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: experience-pop 260ms ease both;
+}
+
+@keyframes experience-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.experience__chosen svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.experience__text {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.35rem;
+  max-width: 68%;
+  padding: 0 1.6rem 1.3rem;
+}
+
+.experience__name {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+:lang(gu) .experience__name,
+:lang(hi) .experience__name {
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.experience__description {
+  color: rgb(250 247 240 / 0.95);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.experience__source {
+  margin-top: 0.2rem;
+  color: rgb(250 247 240 / 0.65);
+  font-size: 0.65rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience__item,
+  .experience__chosen {
+    animation: none;
+  }
+
+  .experience__card,
+  .experience__image {
+    transition: none;
+  }
+}

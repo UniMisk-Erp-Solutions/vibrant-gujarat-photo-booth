@@ -28,11 +28,12 @@ export function requestCameraStream() {
   });
 }
 
-// Copies the current video frame at the camera's own resolution. PNG is
-// lossless, so nothing is degraded before the AI step.
+// Copies the current video frame at the camera's own resolution. A frame wider
+// than 2:3 is cropped at the sides, as the live preview shows it and as the
+// portrait will be, which keeps the face large. PNG is lossless.
 export function capturePhoto(video) {
   const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth;
+  canvas.width = Math.min(video.videoWidth, Math.round((video.videoHeight * 2) / 3));
   canvas.height = video.videoHeight;
   const context = canvas.getContext('2d');
 
@@ -40,7 +41,8 @@ export function capturePhoto(video) {
     context.translate(canvas.width, 0);
     context.scale(-1, 1);
   }
-  context.drawImage(video, 0, 0);
+  const left = Math.round((video.videoWidth - canvas.width) / 2);
+  context.drawImage(video, left, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {

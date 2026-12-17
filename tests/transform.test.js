@@ -8,7 +8,7 @@ const job = (status, extra = {}) => json({ id: 'job-1', status, error: null, pla
 const portrait = () => new Response(new Blob(['portrait'], { type: 'image/png' }));
 const photo = () => ({ blob: new Blob(['photo-bytes'], { type: 'image/png' }) });
 const transform = (service, item, signal = new AbortController().signal) =>
-  service.transformPhoto({ photo: item, templateId: 'kingOfGir', signal });
+  service.transformPhoto({ photo: item, templateId: 'asiaticLion', experience: 'single', people: 1, signal });
 
 // Loads the service as built for the given mode
 async function load(mode) {
@@ -50,11 +50,11 @@ describe('api mode', () => {
     const result = await pending;
 
     expect(await result.blob.text()).toBe('portrait');
-    expect(result).toMatchObject({ isPlaceholder: false, templateId: 'kingOfGir' });
+    expect(result).toMatchObject({ isPlaceholder: false, templateId: 'asiaticLion' });
     const [url, options] = fetch.mock.calls[0];
     expect(url).toBe('/api/generations');
     expect(options.body).toBe(item.blob);
-    expect(Object.keys(options.headers).sort()).toEqual(['Content-Type', 'X-Request-Id', 'X-Template-Id']);
+    expect(Object.keys(options.headers).sort()).toEqual(['Content-Type', 'X-Experience', 'X-People-Count', 'X-Request-Id', 'X-Session-Id', 'X-Template-Id']);
     expect(fetch.mock.calls.map((call) => call[0]).slice(1)).toEqual([
       '/api/generations/job-1',
       '/api/generations/job-1',
@@ -68,9 +68,9 @@ describe('api mode', () => {
     const { service } = await load('api');
     const item = photo();
 
-    await expect(transform(service, item)).rejects.toMatchObject({ code: 'failed' });
-    await expect(transform(service, item)).rejects.toMatchObject({ code: 'failed' });
-    await expect(transform(service, photo())).rejects.toMatchObject({ code: 'failed' });
+    await expect(transform(service, item)).rejects.toMatchObject({ code: 'provider' });
+    await expect(transform(service, item)).rejects.toMatchObject({ code: 'provider' });
+    await expect(transform(service, photo())).rejects.toMatchObject({ code: 'provider' });
 
     const ids = fetch.mock.calls.map((call) => call[1].headers['X-Request-Id']);
     expect(ids[0]).toBe(ids[1]);
@@ -81,6 +81,30 @@ describe('api mode', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ detail: { code } }, 429)));
     const { service } = await load('api');
     await expect(transform(service, photo())).rejects.toMatchObject({ code });
+  });
+
+  it.each([
+    ['the backend is not running', () => new Response('', { status: 502 }), 'offline'],
+    ['a proxy has no backend', () => new Response('<html>', { status: 503 }), 'offline'],
+    ['the gateway timed out', () => new Response('', { status: 504 }), 'timeout'],
+    ['the tablet is not paired', () => json({ detail: { code: 'unavailable' } }, 401), 'unpaired'],
+    ['AI is switched off', () => json({ detail: { code: 'unavailable' } }, 503), 'unavailable'],
+    ['the photo shows nobody', () => json({ detail: { code: 'no_face' } }, 422), 'noFace'],
+    ['the backend itself errs', () => new Response('', { status: 500 }), 'failed'],
+    ['the AI provider fails', () => job('failed', { error: 'failed' }), 'provider'],
+    ['a demo sample fails', () => job('failed', { error: 'failed', placeholder: true }), 'failed'],
+    ['the server gives up', () => job('failed', { error: 'timeout' }), 'timeout'],
+  ])('when %s the message is "%s"', async (_, reply, code) => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => reply()));
+    const { service } = await load('api');
+    await expect(transform(service, photo())).rejects.toMatchObject({ code });
+    expect(en.processing.errors[code]).toBeTruthy();
+  });
+
+  it('reports no connection as the backend being unreachable', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const { service } = await load('api');
+    await expect(transform(service, photo())).rejects.toMatchObject({ code: 'offline' });
   });
 
   it('gives up after the time limit', async () => {
@@ -164,6 +188,93 @@ describe('mock mode', () => {
   });
 });
 
+describe('visits and demo results', () => {
+  it('keeps one visit ID until the visit ends', async () => {
+    const fetch = vi.fn().mockImplementation(async () => job('failed', { error: 'failed' }));
+    vi.stubGlobal('fetch', fetch);
+    const { service, session } = await load('api');
+    const send = () => expect(transform(service, photo())).rejects.toThrow();
+
+    await send();
+    await send();
+    session.endSession();
+    await send();
+
+    const starts = fetch.mock.calls.filter(([url]) => url === '/api/generations');
+    const ids = starts.map(([, options]) => options.headers['X-Session-Id']);
+    expect(ids[0]).toBe(ids[1]);
+    expect(ids[2]).not.toBe(ids[0]);
+  });
+
+  it.each([
+    [{ placeholder: true }, true],
+    [{ placeholder: undefined }, true],
+    [{ placeholder: false }, false],
+  ])('treats %o as a sample: %s', async (extra, sample) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(job('succeeded', extra)).mockResolvedValueOnce(portrait()));
+    const { service } = await load('api');
+    expect((await transform(service, photo())).isPlaceholder).toBe(sample);
+  });
+
+  it('labels the result with the template the server used', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(job('succeeded', { template: 'indianLeopard' })).mockResolvedValueOnce(portrait()),
+    );
+    const { service } = await load('api');
+    expect(await transform(service, photo())).toMatchObject({ templateId: 'indianLeopard', jobId: 'job-1' });
+  });
+
+  it('can never be a mock in a production build', async () => {
+    vi.resetModules();
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_AI_MODE', 'mock');
+    expect((await import('../src/services/apiConfig.js')).AI_MODE).toBe('api');
+  });
+
+  it('uses the backend unless a demo is asked for', async () => {
+    vi.resetModules();
+    vi.stubEnv('VITE_AI_MODE', '');
+    expect((await import('../src/services/apiConfig.js')).AI_MODE).toBe('api');
+  });
+});
+
+describe('booth status', () => {
+  it.each([
+    [{ provider: 'mock', paid_generation: false, paired: true }, 'demo'],
+    [{ provider: 'wavespeed', paid_generation: true, paired: true }, 'ai'],
+    [{ provider: 'wavespeed', paid_generation: false, paired: true }, 'unavailable'],
+    [{ provider: 'wavespeed', paid_generation: true, paired: false }, 'unpaired'],
+  ])('reads %o as %s', async (health, status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(health)));
+    await load('api');
+    const { fetchBoothStatus } = await import('../src/services/boothStatus.js');
+    expect(await fetchBoothStatus()).toBe(status);
+  });
+
+  it('is offline when the backend does not answer', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('down')));
+    await load('api');
+    const { fetchBoothStatus } = await import('../src/services/boothStatus.js');
+    expect(await fetchBoothStatus()).toBe('offline');
+  });
+});
+
+describe('camera capture', () => {
+  it.each([
+    [1920, 1080, 720, 600],
+    [1080, 1920, 1080, 0],
+  ])('keeps the middle 2:3 of a %ix%i frame', async (videoWidth, videoHeight, width, left) => {
+    const drawImage = vi.fn();
+    const canvas = { getContext: () => ({ drawImage }), toBlob: (done) => done(new Blob(['png'])) };
+    vi.stubGlobal('document', { createElement: () => canvas });
+    const { capturePhoto } = await import('../src/services/cameraService.js');
+    const taken = await capturePhoto({ videoWidth, videoHeight });
+    expect([taken.width, taken.height]).toEqual([width, videoHeight]);
+    expect(drawImage.mock.calls[0][1]).toBe(left);
+  });
+});
+
 describe('network access to /api', () => {
   const request = async (url, remoteAddress) => {
     const { apiGuard } = await import('../dev/localApiOnly.js');
@@ -198,5 +309,52 @@ describe('translations', () => {
   it('has the same keys in all three languages', () => {
     expect(keys(gu).sort()).toEqual(keys(en).sort());
     expect(keys(hi).sort()).toEqual(keys(en).sort());
+  });
+});
+
+describe('number of people', () => {
+  it('is sent with the photo when the visitor has chosen it', async () => {
+    const fetch = vi.fn().mockImplementation(async () => job('failed', { error: 'failed' }));
+    vi.stubGlobal('fetch', fetch);
+    const { service } = await load('api');
+    const request = { photo: photo(), templateId: 'asiaticLion', experience: 'family', people: 3, signal: new AbortController().signal };
+
+    await expect(service.transformPhoto(request)).rejects.toMatchObject({ code: 'provider' });
+
+    expect(fetch.mock.calls[0][1].headers['X-People-Count']).toBe('3');
+    expect(fetch.mock.calls[0][1].headers['X-Experience']).toBe('family');
+  });
+
+  it.each([
+    ['single', 1],
+    ['duo', 2],
+  ])('is sent with %s as %i, and the experience with it', async (experience, people) => {
+    const fetch = vi.fn().mockImplementation(async () => job('failed', { error: 'failed' }));
+    vi.stubGlobal('fetch', fetch);
+    const { service } = await load('api');
+    const request = { photo: photo(), templateId: 'nilgai', experience, people, signal: new AbortController().signal };
+
+    await expect(service.transformPhoto(request)).rejects.toMatchObject({ code: 'provider' });
+
+    const headers = fetch.mock.calls[0][1].headers;
+    expect(headers['X-Experience']).toBe(experience);
+    expect(headers['X-People-Count']).toBe(String(people));
+    expect(headers['X-Template-Id']).toBe('nilgai');
+    // Nothing that looks like a prompt leaves the browser
+    expect(Object.keys(headers).join(' ').toLowerCase()).not.toContain('prompt');
+  });
+
+  it('uses a new request ID when the same photo is sent with another experience', async () => {
+    const fetch = vi.fn().mockImplementation(async () => job('failed', { error: 'failed' }));
+    vi.stubGlobal('fetch', fetch);
+    const { service } = await load('api');
+    const shared = photo();
+    const base = { photo: shared, templateId: 'asiaticLion', signal: new AbortController().signal };
+
+    await expect(service.transformPhoto({ ...base, experience: 'single', people: 1 })).rejects.toBeTruthy();
+    await expect(service.transformPhoto({ ...base, experience: 'duo', people: 2 })).rejects.toBeTruthy();
+
+    const ids = fetch.mock.calls.map((call) => call[1].headers['X-Request-Id']);
+    expect(ids[0]).not.toBe(ids[1]);
   });
 });

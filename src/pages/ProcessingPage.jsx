@@ -6,9 +6,9 @@ import { useTransformation } from '../hooks/useTransformation.js';
 import { useTranslation } from '../localization/LanguageContext.js';
 import './ProcessingPage.css';
 
-export default function ProcessingPage({ template, photo, onComplete, onBack }) {
+export default function ProcessingPage({ template, photo, experience, people, onComplete, onBack }) {
   const { t } = useTranslation();
-  const { error, retry } = useTransformation({ photo, templateId: template.id, onComplete });
+  const { error, retry } = useTransformation({ photo, templateId: template.id, experience, people, onComplete });
 
   return (
     <section className="screen processing">
@@ -36,9 +36,12 @@ export default function ProcessingPage({ template, photo, onComplete, onBack }) 
           <TriangleAlert strokeWidth={1.25} aria-hidden="true" />
           <h2>{t('processing.errorTitle')}</h2>
           <p>{t(`processing.errors.${error}`)}</p>
-          <Button wide icon={RotateCcw} onClick={retry}>
-            {t('processing.retry')}
-          </Button>
+          {/* Trying again cannot help once the visit has had its portrait */}
+          {error !== 'used' && error !== 'noFace' && (
+            <Button wide icon={RotateCcw} onClick={retry}>
+              {t('processing.retry')}
+            </Button>
+          )}
           <Button wide variant="secondary" icon={ArrowLeft} onClick={onBack}>
             {t('processing.backToPhoto')}
           </Button>

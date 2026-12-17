@@ -11,7 +11,7 @@ export default function ResultPage({ result, onDownload, onPrint, onFinish }) {
   return (
     <section className="screen result">
       <div className="result__heading">
-        <h1>{t('result.title')}</h1>
+        <h1>{t(result.isPlaceholder ? 'result.sampleTitle' : 'result.title')}</h1>
         <p>{templateName}</p>
       </div>
 
@@ -21,7 +21,7 @@ export default function ResultPage({ result, onDownload, onPrint, onFinish }) {
         {result.isPlaceholder && <span className="result__badge">{t('result.badge')}</span>}
       </PhotoFrame>
 
-      {result.isPlaceholder && <p className="result__note">{t('result.note')}</p>}
+      <p className="result__note">{t(result.isPlaceholder ? 'result.note' : 'result.once')}</p>
 
       <div className="result__actions">
         <Button wide icon={QrCode} onClick={onDownload}>
