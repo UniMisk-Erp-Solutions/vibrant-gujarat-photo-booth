@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS attempts (
 OPEN = ("reserved", "submitted", "uncertain")
 
 
+class LedgerUnavailable(Exception):
+    """The usage log cannot be reached. Nothing paid is started without it."""
+
+
 class LimitReached(Exception):
     def __init__(self, limit: str):
         super().__init__(limit)

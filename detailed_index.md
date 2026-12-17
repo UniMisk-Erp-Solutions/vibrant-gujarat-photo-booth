@@ -210,3 +210,6 @@ tablet.
 
 ## docs/poster-upscale-10000px.md
 Covers the one-off upscale of two Nal Sarovar poster backgrounds (1254x2000 and 1359x2000 WebP) to 10,000 px on the long side using Pillow Lanczos, saved as lossless PNG in `exports/` (6270x10000 and 6795x10000). Purpose: large-format print use. It is a standalone asset task with no interaction with the kiosk app code; note it is a plain resample and adds no real detail.
+
+## docs/supabase-database.md
+Covers the optional Supabase (PostgreSQL) usage log. `app/ledger_supabase.py` mirrors the SQLite ledger over Supabase's REST interface, with the limit checks in the locked database function `reserve_attempt`. It is chosen by `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `backend/.env`, fails closed (503 `unavailable`) when unreachable, and keeps photographs out of the database. The frontend is unchanged and holds no Supabase key.

@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # Host names the API answers to; blocks DNS-rebinding from other web pages
     allowed_hosts: str = "localhost,127.0.0.1"
     database_path: Path = BACKEND_DIR / "data" / "usage.db"
+    # Supabase (hosted PostgreSQL) for the usage log. When both are set it is used
+    # instead of the SQLite file above. The key is a secret: backend/.env only.
+    supabase_url: str = ""
+    supabase_service_key: SecretStr = SecretStr("")
 
     # QR download. The address visitors' phones use to reach the download pages,
     # such as https://booth.example.com. Empty means QR download is not set up.
@@ -61,6 +65,18 @@ class Settings(BaseSettings):
         if value and (parts.scheme not in ("http", "https") or not parts.hostname or parts.query or parts.fragment):
             raise ValueError("PUBLIC_BASE_URL must be an http or https address")
         return value
+
+    @field_validator("supabase_url")
+    @classmethod
+    def supabase_address(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if value and urlsplit(value).scheme != "https":
+            raise ValueError("SUPABASE_URL must be an https address")
+        return value
+
+    @property
+    def use_supabase(self) -> bool:
+        return bool(self.supabase_url) and bool(self.supabase_service_key.get_secret_value())
 
     @property
     def auth_required(self) -> bool:

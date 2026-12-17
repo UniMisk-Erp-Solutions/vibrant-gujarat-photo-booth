@@ -20,7 +20,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import auth, download, faces, images, output, variations
 from .config import Settings
 from .jobs import JobManager, RequestConflict
-from .ledger import Ledger, LimitReached
+from .ledger import Ledger, LedgerUnavailable, LimitReached
+from .ledger_supabase import SupabaseLedger
 from .logs import HIDE_SECRETS
 from .prompts import MAX_PEOPLE, SCENES
 from .shares import Shares
@@ -49,7 +50,12 @@ def create_app(settings: Settings | None = None, client: WaveSpeedClient | None 
         provider = client
         if provider is None and settings.paid_ready:
             provider = WaveSpeedClient(settings.wavespeed_api_key)
-        app.state.jobs = JobManager(settings, Ledger(settings.database_path), provider, prompts)
+        ledger = (
+            SupabaseLedger(settings.supabase_url, settings.supabase_service_key.get_secret_value())
+            if settings.use_supabase
+            else Ledger(settings.database_path)
+        )
+        app.state.jobs = JobManager(settings, ledger, provider, prompts)
 
         async def expire():
             while True:
@@ -213,6 +219,9 @@ def create_app(settings: Settings | None = None, client: WaveSpeedClient | None 
             )
         except RequestConflict:
             raise HTTPException(409, detail={"code": "request_conflict"}) from None
+        except LedgerUnavailable as error:
+            logging.getLogger("photobooth").warning("usage log unavailable: %s", error)
+            raise HTTPException(503, detail={"code": "unavailable"}) from None
         except LimitReached as error:
             logging.getLogger("photobooth").warning("limit reached: %s", error.limit)
             raise HTTPException(429, detail={"code": "used" if error.limit == "visit" else "limit"}) from None
