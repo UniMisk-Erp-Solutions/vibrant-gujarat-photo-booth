@@ -70,7 +70,7 @@ spent until `PAID_GENERATION_ENABLED=true` in `backend/.env`, and then only
 paired devices can use it, once per visit. See
 [docs/ai-generation-backend.md](docs/ai-generation-backend.md).
 
-Tests: `npm test` and `backend/.venv/Scripts/python -m pytest backend/tests`.
+Tests: `npm test` runs the frontend and the Node.js backend tests.
 
 ## Result, download and print
 
