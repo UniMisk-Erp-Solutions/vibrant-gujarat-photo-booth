@@ -2,6 +2,9 @@
 /// public photo booth address. No API key or pairing code is ever stored in it.
 const String kStartUrl = 'https://vibrant-gujarat-photo-booth.vercel.app/';
 
+/// The staff pairing page (the code is typed there, never stored in the app).
+final String kPairUrl = '${kStartUrl}pair.html';
+
 /// The only host the kiosk may show. Links to anywhere else are ignored.
 final String kAllowedHost = Uri.parse(kStartUrl).host;
 

@@ -34,4 +34,7 @@ revoke all on public.portraits from anon, authenticated;
 
 -- 4. Archived portraits are never deleted by the app. This stops the backend's own key
 --    from doing it through the API by mistake (delete the rows in the dashboard if you must).
+-- Some projects do not give service_role access to new tables by default, so grant exactly what
+--    the backend needs (no delete).
+grant select, insert, update on public.portraits to service_role;
 revoke delete on public.portraits from service_role;

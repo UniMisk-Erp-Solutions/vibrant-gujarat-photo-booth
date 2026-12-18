@@ -33,3 +33,4 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [Node.js backend](docs/node-backend.md): the booth API now runs on Node.js and Express with the same routes and rules; the React app is unchanged.
 - [Flutter kiosk app](docs/flutter-kiosk-app.md): an Android app in `kiosk_app/` that opens the live Vercel booth full screen, camera allowed, nothing else.
 - [Face check on the camera screen](docs/face-check-camera.md): the photo is taken only while a face is visible; with no face the countdown waits and an error shows.
+- [Supabase Edge Function backend](docs/supabase-edge-function.md): the booth API as one Supabase Edge Function (`supabase/functions/booth/`), a `jobs` table, static pair/download pages and `vercel.json` forwarding; replaces Render.

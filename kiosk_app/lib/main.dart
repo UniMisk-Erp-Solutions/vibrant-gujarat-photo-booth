@@ -116,6 +116,10 @@ class _KioskPageState extends State<KioskPage> {
     _retry = Timer.periodic(kRetryEvery, (_) => _tryAgain());
   }
 
+  void _openPairing() {
+    _controller.loadRequest(Uri.parse(kPairUrl));
+  }
+
   void _tryAgain() {
     _retry?.cancel();
     if (!mounted) return;
@@ -148,6 +152,17 @@ class _KioskPageState extends State<KioskPage> {
             children: [
               Positioned.fill(child: WebViewWidget(controller: _controller)),
               if (_loading && !_failed) const _Loading(),
+              // Staff only: long-press the top-left corner to open the pairing page
+              Positioned(
+                left: 0,
+                top: 0,
+                width: 90,
+                height: 90,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onLongPress: _openPairing,
+                ),
+              ),
               if (_failed) _Offline(onRetry: _tryAgain),
             ],
           ),

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your Gujarat Portrait</title>
+<style>
+body{margin:0;padding:1.5rem;background:#0b1e17;color:#faf7f0;font:1.05rem/1.5 system-ui,sans-serif;text-align:center}
+h1{font:600 1.8rem/1.35 Georgia,serif}
+img{display:block;width:100%;max-width:26rem;height:auto;margin:1rem auto}
+a{display:block;max-width:26rem;margin:1rem auto;padding:1rem;border-radius:999px;background:#b96545;color:#faf7f0;font-weight:700;text-decoration:none}
+p{color:#e9ddc9}
+</style>
+<body>
+<h1 id="heading"></h1>
+<div id="body"></div>
+<script>
+// The page a visitor's phone opens from the QR code (the address is /d/<token>). The portrait
+// comes from the booth's own address; the token in the address is the permission.
+(function () {
+  var TEXT = {
+    en: { title: 'Your Gujarat Portrait', button: 'Download photo', expires: 'This link stops working in about {minutes} minutes. Save your photo now.', gone: 'This link has expired.', goneHelp: 'Download links work for a short time only.', busy: 'Something went wrong. Please scan the code again in a moment.' },
+    gu: { title: 'તમારું ગુજરાત પોર્ટ્રેટ', button: 'ફોટો ડાઉનલોડ કરો', expires: 'આ લિંક આશરે {minutes} મિનિટમાં બંધ થશે. તમારો ફોટો હમણાં જ સાચવી લો.', gone: 'આ લિંકની મુદત પૂરી થઈ ગઈ છે.', goneHelp: 'ડાઉનલોડ લિંક થોડા સમય માટે જ કામ કરે છે.', busy: 'કંઈક ખોટું થયું. થોડી વારમાં ફરી કોડ સ્કેન કરો.' },
+    hi: { title: 'आपका गुजरात पोर्ट्रेट', button: 'फ़ोटो डाउनलोड करें', expires: 'यह लिंक लगभग {minutes} मिनट में बंद हो जाएगा। अपनी फ़ोटो अभी सहेज लें।', gone: 'इस लिंक की अवधि समाप्त हो गई है।', goneHelp: 'डाउनलोड लिंक कुछ समय के लिए ही काम करते हैं।', busy: 'कुछ गड़बड़ हो गई। कृपया थोड़ी देर में कोड फिर स्कैन करें।' }
+  };
+  var lang = new URLSearchParams(location.search).get('lang');
+  if (!TEXT[lang]) lang = 'en';
+  var text = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = text.title;
+  var heading = document.getElementById('heading');
+  var body = document.getElementById('body');
+  function note(message) {
+    var p = document.createElement('p');
+    p.textContent = message;
+    body.appendChild(p);
+  }
+  var match = location.pathname.match(/^\/d\/([A-Za-z0-9_-]{32,64})\/?$/);
+  if (!match) {
+    heading.textContent = text.gone;
+    note(text.goneHelp);
+    return;
+  }
+  var token = match[1];
+  heading.textContent = text.title;
+  fetch('/api/download/' + token, { cache: 'no-store' }).then(function (response) {
+    if (response.status === 410) {
+      heading.textContent = text.gone;
+      note(text.goneHelp);
+      return;
+    }
+    if (!response.ok) {
+      note(text.busy);
+      return;
+    }
+    return response.json().then(function (info) {
+      var source = '/d/' + token + '/photo.png';
+      var img = document.createElement('img');
+      img.src = source;
+      img.alt = text.title;
+      var link = document.createElement('a');
+      link.href = source + '?download=1';
+      link.download = 'vibrant-gujarat-portrait.png';
+      link.textContent = text.button;
+      body.appendChild(img);
+      body.appendChild(link);
+      note(text.expires.replace('{minutes}', Math.max(1, Math.round(info.expires_in / 60))));
+    });
+  }).catch(function () {
+    note(text.busy);
+  });
+})();
+</script>

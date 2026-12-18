@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://eouhwcqcbrlzqjxqkssa.supabase.co/functions/v1/booth/api/:path*" },
+    { "source": "/d/:token/photo.png", "destination": "https://eouhwcqcbrlzqjxqkssa.supabase.co/functions/v1/booth/d/:token/photo.png" },
+    { "source": "/d/:token", "destination": "/d.html" }
+  ]
+}
