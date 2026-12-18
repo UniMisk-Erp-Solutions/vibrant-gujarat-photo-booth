@@ -14,13 +14,12 @@ is kept as reference and still runs the older tests.
   `supabase/functions/booth/dist/index.ts` (git-ignored). That file is pasted into the dashboard.
 - `backend/supabase/edge.sql`: table `public.jobs` (RLS on, service role only). A function keeps no
   memory between calls, so job state lives here. `attempts` and `reserve_attempt` already existed.
-- `public/pair.html` (staff pairing page) and `public/d.html` (the QR download page; Edge Functions
-  cannot serve HTML) are static files on Vercel.
+- `public/d.html` (the QR download page; Edge Functions cannot serve HTML) is a static file on Vercel.
 - `vercel.json` forwards `/api/*` and `/d/:token/photo.png` to the function and `/d/:token` to `/d.html`,
-  so the app, the API and the cookie share one origin (no CORS; `VITE_API_BASE_URL` stays empty).
+  so the app and the API share one origin (no CORS; `VITE_API_BASE_URL` stays empty).
 
 ## How a portrait is made
-`POST /api/generations` checks pairing, validates, prepares the photo (metadata stripped, EXIF
+`POST /api/generations` validates, prepares the photo (metadata stripped, EXIF
 rotation refused), refuses unless the archive works, reserves a usage-log row, stores a `jobs` row
 and submits to WaveSpeed (Seedream 5.5 Edit, 1k, 2:3, PNG, one image). `GET /api/generations/:id`
 polls WaveSpeed once per call; when complete it claims the job, downloads the PNG, checks it,
@@ -30,10 +29,11 @@ QR link token = HMAC of the portrait id; only its hash is stored; 60 minute expi
 never deleted.
 
 ## Settings
-Function: JWT verification OFF (the booth checks its own pairing cookie). Env set:
-`PUBLIC_BASE_URL`, `PAID_GENERATION_ENABLED=false`. Still to be entered by the owner:
-`WAVESPEED_API_KEY`, `KIOSK_TOKEN` (32+ characters, the pairing code). Supabase injects the URL and
-service key.
+There is NO device pairing: every device (website, APK) may use the booth. Function: JWT
+verification OFF. Env set: `PUBLIC_BASE_URL`, `PAID_GENERATION_ENABLED=false`. Still to be entered
+by the owner: `WAVESPEED_API_KEY`. Supabase injects the URL and service key (the service key also
+signs the QR link tokens). With no pairing the protection of the money is the paid switch and the
+spending limits (per visit, per photo, per minute, per day, at once).
 
 ## Known limits
 - No server-side face detection (the kiosk's check before the photo remains).

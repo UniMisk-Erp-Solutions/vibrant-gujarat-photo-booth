@@ -4,8 +4,8 @@
 // differences that come from running as a function:
 //  - nothing is kept in memory between calls, so each status check also advances the job: it
 //    asks WaveSpeed once and, when the picture is ready, saves it to the archive;
-//  - Edge Functions cannot serve web pages, so the pairing page and the QR download page are
-//    static pages of the app (public/pair.html, public/d.html) that use the JSON routes here.
+//  - Edge Functions cannot serve web pages, so the QR download page is
+//    a static page of the app (public/d.html) that use the JSON routes here.
 //
 // `client` stands in for WaveSpeed and `store` for Supabase (the tests give both a fake).
 import * as images from './images.js';
@@ -13,15 +13,11 @@ import * as output from './output.js';
 import { buildPrompt, isExperience, MAX_PEOPLE, peopleAllowed, TEMPLATE_IDS } from './prompts.js';
 import { qrCode } from './qr.js';
 import { ArchiveFailed, LimitReached, SupabaseStore, TOKEN, Unavailable } from './supabase.js';
-import { hmacHex, randomId, sameText, sha256Hex } from './util.js';
+import { randomId, sha256Hex } from './util.js';
 import * as wavespeed from './wavespeed.js';
-import { MIN_TOKEN_LENGTH } from './config.js';
 
 const REQUEST_ID = /^[A-Za-z0-9-]{16,64}$/;
 const PEOPLE_COUNTS = new Set(Array.from({ length: MAX_PEOPLE }, (_, i) => String(i + 1)));
-const COOKIE = 'kiosk';
-const COOKIE_SECONDS = 90 * 24 * 60 * 60;
-const PAIR_ATTEMPTS_PER_MINUTE = 5;
 const FILENAME = 'vibrant-gujarat-portrait.png';
 const LANGUAGES = ['en', 'gu', 'hi'];
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -42,15 +38,6 @@ class HttpError extends Error {
 
 const json = (status, body, headers = {}) => Response.json(body, { status, headers: { ...NO_STORE, ...headers } });
 const log = (level, message) => console[level](`[booth] ${message}`);
-
-function readCookies(header = '') {
-  const cookies = {};
-  for (const part of header.split(';')) {
-    const at = part.indexOf('=');
-    if (at > 0) cookies[part.slice(0, at).trim()] = part.slice(at + 1).trim();
-  }
-  return cookies;
-}
 
 // null when the upload is larger than the limit
 async function readBody(request, limit) {
@@ -90,26 +77,6 @@ const describe = (job) => ({
 export function createHandler(settings, { client = null, store = null } = {}) {
   const provider = client ?? (settings.paidReady ? new wavespeed.WaveSpeedClient(settings.wavespeedApiKey) : null);
   const data = store ?? (settings.supabaseUrl && settings.supabaseKey ? new SupabaseStore(settings.supabaseUrl, settings.supabaseKey) : null);
-  const pairingTimes = [];
-
-  const cookieValue = () => hmacHex(settings.kioskToken, 'vibrant-gujarat-kiosk-v1');
-  const isPaired = async (request) => {
-    // Without a long code there is nothing to pair with: refuse everyone
-    if (settings.kioskToken.length < MIN_TOKEN_LENGTH) return false;
-    const sent = readCookies(request.headers.get('cookie') ?? '')[COOKIE];
-    return Boolean(sent) && sameText(sent, await cookieValue());
-  };
-  const requirePaired = async (request) => {
-    if (!(await isPaired(request))) throw new HttpError(401, 'unavailable');
-  };
-
-  const pairAllowed = () => {
-    const now = Date.now();
-    while (pairingTimes.length && pairingTimes[0] < now - 60_000) pairingTimes.shift();
-    if (pairingTimes.length >= PAIR_ATTEMPTS_PER_MINUTE) return false;
-    pairingTimes.push(now);
-    return true;
-  };
 
   // ---- job progress ------------------------------------------------------------------
 
@@ -196,7 +163,7 @@ export function createHandler(settings, { client = null, store = null } = {}) {
       status: 'ok',
       provider: 'wavespeed',
       paid_generation: settings.paidReady && archive,
-      paired: await isPaired(request),
+      paired: true, // no pairing: every device may use the booth
       downloads: Boolean(settings.publicBaseUrl),
       archive,
       // The Node backend also looked for a face here. A function cannot run that detector, so
@@ -206,36 +173,7 @@ export function createHandler(settings, { client = null, store = null } = {}) {
     });
   }
 
-  async function pair(request) {
-    if (settings.kioskToken.length < MIN_TOKEN_LENGTH) throw new HttpError(503, 'no_pairing_code');
-    if (!pairAllowed()) throw new HttpError(429, 'too_many_attempts');
-    const body = await readBody(request, 4096);
-    if (body === null) throw new HttpError(413, 'bad_code');
-    const text = new TextDecoder().decode(body);
-    let entered = '';
-    if ((request.headers.get('content-type') ?? '').includes('application/json')) {
-      try {
-        entered = String(JSON.parse(text).code ?? '');
-      } catch {
-        entered = '';
-      }
-    } else {
-      entered = new URLSearchParams(text).get('code') ?? '';
-    }
-    if (!sameText(entered.trim(), settings.kioskToken)) {
-      log('warn', 'pairing refused');
-      throw new HttpError(401, 'wrong_code');
-    }
-    log('info', 'a device was paired');
-    return json(
-      200,
-      { paired: true },
-      { 'Set-Cookie': `${COOKIE}=${await cookieValue()}; Max-Age=${COOKIE_SECONDS}; Path=/api; Secure; HttpOnly; SameSite=Strict` },
-    );
-  }
-
   async function createGeneration(request) {
-    await requirePaired(request);
     const header = (name) => request.headers.get(name) ?? '';
     const templateId = header('x-template-id');
     const experience = header('x-experience');
@@ -337,15 +275,11 @@ export function createHandler(settings, { client = null, store = null } = {}) {
     let match;
 
     if (method === 'GET' && path === '/api/health') return health(request);
-    if (method === 'POST' && path === '/api/pair') return pair(request);
-    // The pairing page is a static page of the app: Edge Functions cannot serve web pages
-    if (method === 'GET' && path === '/api/pair') return new Response(null, { status: 302, headers: { Location: '/pair.html', ...NO_STORE } });
     if (method === 'POST' && path === '/api/generations') return createGeneration(request);
 
     if ((match = path.match(/^\/api\/generations\/([^/]+)(\/image|\/link)?$/))) {
       const [, id, tail] = match;
-      await requirePaired(request);
-      if (!data) throw new HttpError(503, 'unavailable');
+        if (!data) throw new HttpError(503, 'unavailable');
       if (!tail && method === 'GET') {
         const job = await advance(await findJob(id));
         return json(200, describe(job));
@@ -368,7 +302,7 @@ export function createHandler(settings, { client = null, store = null } = {}) {
         const job = await findJob(id);
         if (!settings.publicBaseUrl) throw new HttpError(503, 'not_configured');
         if (job.status !== 'succeeded' || !job.portrait_id) throw new HttpError(409, 'not_ready');
-        const [token, expires] = await data.createLink(job.portrait_id, settings.downloadTtlMinutes * 60, settings.kioskToken);
+        const [token, expires] = await data.createLink(job.portrait_id, settings.downloadTtlMinutes * 60, settings.supabaseKey);
         const lang = LANGUAGES.includes(new URL(request.url).searchParams.get('lang')) ? new URL(request.url).searchParams.get('lang') : 'en';
         const url = `${settings.publicBaseUrl}/d/${token}?lang=${lang}`;
         return json(200, { url, qr: qrCode(url), expires_in: Math.trunc(expires - Date.now() / 1000) });

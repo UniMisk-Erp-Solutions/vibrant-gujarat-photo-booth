@@ -1,5 +1,5 @@
-// Supabase Edge Function entry point: `booth`. Deploy with verify_jwt off (pairing is the
-// protection). Everything happens in app.js.
+// Supabase Edge Function entry point: `booth`. Deploy with verify_jwt off (there is no pairing:
+// every device may use the booth; the spending limits and the paid switch protect the money). Everything happens in app.js.
 import { createHandler } from './app.js';
 import { loadSettings } from './config.js';
 

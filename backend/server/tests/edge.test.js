@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { checkPayload, NotSent } from '../../../supabase/functions/booth/wavespeed.js';
 import * as images from '../../../supabase/functions/booth/images.js';
 import { FakeEdgeSupabase, makeEdge, settle, startEdge, BOOTH, SERVICE_KEY } from './edgeHelpers.js';
-import { FAKE_KEY, makePhoto, PAIRING_CODE } from './helpers.js';
+import { FAKE_KEY, makePhoto } from './helpers.js';
 
 const json = (response) => response.json();
 const code = async (response) => (await response.json()).detail?.code;
@@ -25,12 +25,10 @@ async function jpegWithExif(orientation) {
   return Buffer.concat([base.subarray(0, 2), Buffer.from([0xff, 0xe1]), length, body, base.subarray(2)]);
 }
 
-describe('health and pairing', () => {
-  it('reports what the booth can do, and whether this device is paired', async () => {
-    const edge = await makeEdge({ paired: true });
+describe('health', () => {
+  it('reports what the booth can do; every device counts as paired', async () => {
+    const edge = await makeEdge();
     expect(await json(await edge.get('/api/health'))).toMatchObject({ status: 'ok', provider: 'wavespeed', paid_generation: true, paired: true, archive: true });
-    const unpaired = await makeEdge({ paired: false, fake: edge.fake, supabase: edge.supabase });
-    expect(await json(await unpaired.get('/api/health'))).toMatchObject({ paired: false });
   });
 
   it('keeps paid generation off by default', async () => {
@@ -48,40 +46,11 @@ describe('health and pairing', () => {
     expect(await json(await edge.get('/api/health'))).toMatchObject({ paid_generation: false, archive: false });
   });
 
-  it('pairs with the right code and sets a secure cookie that holds no code', async () => {
-    const edge = await makeEdge({ paired: false });
-    const wrong = await edge.post('/api/pair', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: 'nope' }) });
-    expect(wrong.status).toBe(401);
-    expect(wrong.headers.get('set-cookie')).toBeNull();
-
-    const right = await edge.post('/api/pair', { headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `code=${PAIRING_CODE}` });
-    expect(right.status).toBe(200);
-    expect(await right.json()).toEqual({ paired: true });
-    const cookie = right.headers.get('set-cookie');
-    expect(cookie).toMatch(/^kiosk=[0-9a-f]{64};/);
-    for (const part of ['Secure', 'HttpOnly', 'SameSite=Strict', 'Path=/api', `Max-Age=${90 * 86400}`]) expect(cookie).toContain(part);
-    expect(cookie).not.toContain(PAIRING_CODE);
-
-    // and the cookie then pairs a device
-    const device = await makeEdge({ paired: false, fake: edge.fake, supabase: edge.supabase });
-    const response = await device.get('/api/health', { headers: { cookie: cookie.split(';')[0] } });
-    expect(await json(response)).toMatchObject({ paired: true });
-  });
-
-  it('accepts the code as JSON too, and refuses after five attempts a minute', async () => {
-    const edge = await makeEdge({ paired: false });
-    const attempt = () => edge.post('/api/pair', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: 'wrong' }) });
-    for (let i = 0; i < 5; i++) expect((await attempt()).status).toBe(401);
-    expect((await attempt()).status).toBe(429);
-  });
-
-  it('has no pairing without a long code, and sends the pairing page address', async () => {
-    const edge = await makeEdge({ paired: false, KIOSK_TOKEN: 'short' });
-    expect((await edge.post('/api/pair', { body: 'code=short' })).status).toBe(503);
-    expect(await json(await edge.get('/api/health'))).toMatchObject({ paired: false, paid_generation: false });
-    const page = await edge.get('/api/pair');
-    expect(page.status).toBe(302);
-    expect(page.headers.get('location')).toBe('/pair.html');
+  it('has no pairing: the old routes are gone, and no cookie is needed', async () => {
+    const edge = await makeEdge();
+    expect((await edge.post('/api/pair', { body: 'code=x' })).status).toBe(404);
+    expect((await edge.get('/api/pair')).status).toBe(404);
+    expect((await startEdge(edge)).status).toBe(202);
   });
 
   it('answers 404 for anything else', async () => {
@@ -91,14 +60,6 @@ describe('health and pairing', () => {
 });
 
 describe('generation', () => {
-  it('needs a paired device', async () => {
-    const edge = await makeEdge({ paired: false });
-    const response = await startEdge(edge);
-    expect(response.status).toBe(401);
-    expect(edge.fake.submits).toHaveLength(0);
-    expect((await edge.get(`/api/generations/${'a'.repeat(20)}`)).status).toBe(401);
-  });
-
   it.each([
     ['unknown_template', { template: 'unicorn' }],
     ['bad_experience', { 'X-Experience': 'trio' }],
@@ -329,7 +290,7 @@ describe('generation', () => {
     const edge = await makeEdge();
     edge.fake.submitResponse = Response.json({ detail: `${FAKE_KEY} secret` }, { status: 400 });
     const answers = [await (await startEdge(edge)).text(), await (await edge.get('/api/health')).text()];
-    for (const text of answers) for (const secret of [FAKE_KEY, SERVICE_KEY, PAIRING_CODE]) expect(text).not.toContain(secret);
+    for (const text of answers) for (const secret of [FAKE_KEY, SERVICE_KEY]) expect(text).not.toContain(secret);
   });
 });
 
@@ -362,8 +323,8 @@ describe('QR download links', () => {
     const edge = await makeEdge();
     const job = await portrait(edge);
     const token = tokenOf(await json(await edge.post(`/api/generations/${job.id}/link`)));
-    // no pairing is needed: the token is the permission
-    const visitor = await makeEdge({ paired: false, fake: edge.fake, supabase: edge.supabase });
+    // the token is the permission
+    const visitor = await makeEdge({ fake: edge.fake, supabase: edge.supabase });
     const info = await visitor.get(`/api/download/${token}`);
     expect(info.status).toBe(200);
     expect((await info.json()).expires_in).toBeGreaterThan(3590);

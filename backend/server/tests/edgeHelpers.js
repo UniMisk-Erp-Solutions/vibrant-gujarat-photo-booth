@@ -6,7 +6,7 @@ import { createHandler } from '../../../supabase/functions/booth/app.js';
 import { loadSettings } from '../../../supabase/functions/booth/config.js';
 import { SupabaseStore } from '../../../supabase/functions/booth/supabase.js';
 import { WaveSpeedClient } from '../../../supabase/functions/booth/wavespeed.js';
-import { FakeWaveSpeed, FAKE_KEY, makePhoto, PAIRING_CODE } from './helpers.js';
+import { FakeWaveSpeed, FAKE_KEY, makePhoto } from './helpers.js';
 
 export const URL_ = 'https://project.example.test';
 export const SERVICE_KEY = 'supabase-service-key-SECRET-0123456789';
@@ -110,14 +110,13 @@ export class FakeEdgeSupabase {
   store = () => new SupabaseStore(URL_, SERVICE_KEY, this.fetch, { trustOkMs: 0, trustFailedMs: 0 });
 }
 
-/** A booth handler with a fake WaveSpeed and a fake Supabase. `paired` sends the pairing cookie. */
-export async function makeEdge({ paid = true, paired = true, fake = null, supabase = null, ...overrides } = {}) {
+/** A booth handler with a fake WaveSpeed and a fake Supabase. */
+export async function makeEdge({ paid = true, fake = null, supabase = null, ...overrides } = {}) {
   fake ??= await new FakeWaveSpeed().init();
   supabase ??= new FakeEdgeSupabase();
   const values = {
     PAID_GENERATION_ENABLED: paid ? 'true' : 'false',
     WAVESPEED_API_KEY: FAKE_KEY,
-    KIOSK_TOKEN: PAIRING_CODE,
     SUPABASE_URL: URL_,
     SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
     PUBLIC_BASE_URL: BOOTH,
@@ -126,16 +125,13 @@ export async function makeEdge({ paid = true, paired = true, fake = null, supaba
   const settings = loadSettings((name) => values[name]);
   const handler = createHandler(settings, { client: new WaveSpeedClient(FAKE_KEY, fake.fetch), store: supabase.store() });
 
-  const { hmacHex } = await import('../../../supabase/functions/booth/util.js');
-  const cookie = paired ? `kiosk=${await hmacHex(PAIRING_CODE, 'vibrant-gujarat-kiosk-v1')}` : '';
   const edge = {
     fake,
     supabase,
     settings,
     handler,
-    cookie,
     request: (path, { method = 'GET', headers = {}, body } = {}) =>
-      handler(new Request(`${BOOTH}/functions/v1/booth${path}`, { method, body, headers: { ...(cookie ? { cookie } : {}), ...headers } })),
+      handler(new Request(`${BOOTH}/functions/v1/booth${path}`, { method, body, headers })),
     get: (path, options) => edge.request(path, options),
     post: (path, options) => edge.request(path, { method: 'POST', ...options }),
     delete: (path, options) => edge.request(path, { method: 'DELETE', ...options }),

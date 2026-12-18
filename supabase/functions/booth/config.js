@@ -1,7 +1,6 @@
 // Settings, read from the function's environment variables (Supabase "Edge Function secrets").
 // `get(name)` returns a variable's value or undefined. The same names as the Node backend's
 // backend/.env are used where they mean the same thing.
-export const MIN_TOKEN_LENGTH = 32;
 
 export class SettingsError extends Error {}
 
@@ -37,8 +36,6 @@ export function loadSettings(get) {
     // Real AI portraits cost money: off unless asked for
     paidGenerationEnabled: truthy(get('PAID_GENERATION_ENABLED')),
     wavespeedApiKey: String(get('WAVESPEED_API_KEY') ?? ''),
-    // The pairing code for tablets, at least 32 characters
-    kioskToken: String(get('KIOSK_TOKEN') ?? ''),
 
     dailyGenerationLimit: whole('DAILY_GENERATION_LIMIT', get('DAILY_GENERATION_LIMIT'), 20, 0),
     perMinuteLimit: whole('PER_MINUTE_LIMIT', get('PER_MINUTE_LIMIT'), 4, 0),
@@ -57,7 +54,7 @@ export function loadSettings(get) {
     downloadTtlMinutes: positive('DOWNLOAD_TTL_MINUTES', get('DOWNLOAD_TTL_MINUTES'), 60),
   };
   Object.defineProperties(settings, {
-    paidReady: { get: () => settings.paidGenerationEnabled && Boolean(settings.wavespeedApiKey) && settings.kioskToken.length >= MIN_TOKEN_LENGTH },
+    paidReady: { get: () => settings.paidGenerationEnabled && Boolean(settings.wavespeedApiKey) },
   });
   return settings;
 }
