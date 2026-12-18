@@ -12,7 +12,10 @@ import Viewfinder from './Viewfinder.jsx';
 import './LiveCamera.css';
 
 // Time the word "Capture!" and the flash stay up before the photo is shown
-const CAPTURE_PAUSE_MS = 700;
+const CAPTURE_PAUSE_MS = 250;
+// The last look for a face may take this long on a slow tablet. A face was seen all through
+// the countdown, so after this the photo is taken anyway instead of leaving the camera stuck.
+const LAST_LOOK_MS = 800;
 
 // Live preview, countdown and automatic capture. The countdown runs only while a
 // face is in front of the camera, and the photo is taken only if one still is.
@@ -43,7 +46,7 @@ export default function LiveCamera({ templateName, onCapture }) {
     let timer;
 
     // One last look at the moment of the shot: no face, no photo
-    confirmFace()
+    Promise.race([confirmFace(), new Promise((resolve) => setTimeout(resolve, LAST_LOOK_MS, true))])
       .then((seen) => {
         if (cancelled || !seen) return null;
         setFlash(true);
@@ -120,6 +123,14 @@ export default function LiveCamera({ templateName, onCapture }) {
             <span key={count} className={count > 0 ? 'live__number' : 'live__capture'}>
               {count > 0 ? count : t('camera.capture')}
             </span>
+          </div>
+        )}
+
+        {/* From the shot until the next screen: the booth is plainly working, not stuck */}
+        {capturing && (
+          <div className="live__saving" role="status">
+            <span className="live__spinner" aria-hidden="true" />
+            <p>{t('camera.saving')}</p>
           </div>
         )}
       </div>

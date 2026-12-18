@@ -30,7 +30,8 @@ export function requestCameraStream() {
 
 // Copies the current video frame at the camera's own resolution. A frame wider
 // than 2:3 is cropped at the sides, as the live preview shows it and as the
-// portrait will be, which keeps the face large. PNG is lossless.
+// portrait will be, which keeps the face large. JPEG at 0.95 is encoded several times
+// faster than PNG on a weak tablet, so the next screen is not held up; the backend accepts it.
 export function capturePhoto(video) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.min(video.videoWidth, Math.round((video.videoHeight * 2) / 3));
@@ -52,6 +53,6 @@ export function capturePhoto(video) {
       canvas.height = 0;
       if (blob) resolve({ blob, width, height });
       else reject(new Error('The photo could not be saved'));
-    }, 'image/png');
+    }, 'image/jpeg', 0.95);
   });
 }

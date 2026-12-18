@@ -60,6 +60,7 @@ export default {
     starting: 'Starting the camera…',
     allow: 'If asked, please allow camera access.',
     lookAtCamera: 'Look at the camera and hold your pose.',
+    saving: 'Taking your photo…',
     capture: 'Capture!',
     noFace: {
       title: 'We cannot see your face',

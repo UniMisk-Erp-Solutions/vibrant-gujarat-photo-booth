@@ -42,3 +42,7 @@ still refuses a photo with nobody in it, so no portrait is paid for. A normal mo
 `tests/faceDetector.test.js` (detector on a public-domain face picture in `tests/fixtures/face.jpg`, the steady-signal rules, and the
 wording). Checked in the browser with a drawn fake camera: no face gives the message and no countdown; a face starts the countdown;
 the face leaving stops it; a staying face gives the photo; leaving at the last second gives no photo and no flash.
+
+## Slow tablets: no stuck camera after the shot
+The last face check at the moment of the shot now waits at most 0.8 s (`LAST_LOOK_MS` in `LiveCamera.jsx`); a face was already seen all through the countdown, so after that the photo is taken anyway. From the shot until the next screen a "Taking your photo..." message with a spinner shows (`camera.saving` in en/gu/hi), so the booth never looks frozen.
+The shot is also encoded as JPEG 0.95 (not PNG) so a weak tablet is not held up, and the pause after the flash is 250 ms; the booth moves to the AI screen right after.
