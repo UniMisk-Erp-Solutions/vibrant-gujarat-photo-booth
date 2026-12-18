@@ -1,13 +1,22 @@
-Edit the uploaded photograph of ONE visitor into a professional wildlife photoshoot in Gujarat.
-SUBJECT: the photograph shows one person. Keep that one person and add nobody else. Keep their face and identity unchanged: facial structure, skin tone, eyes, nose, lips, eyebrows, facial hair, age, expression and hairstyle must stay recognisably the same. Never beautify, slim or lighten the face.
-CLOTHING: completely replace the visitor's outfit with an olive-green safari jacket over a beige outdoor shirt with khaki cargo trousers. Keep glasses and any head covering.
-COMPOSITION: a natural, professional portrait composed for one person.
-LOCATION: Gir National Park, Gujarat.
-VISITORS: The visitor stands in the left third of the frame beside the open door of an authentic open-top safari jeep, one hand resting on the side rail, shoulders turned slightly and face to the camera with a calm smile.
-ANIMAL: A majestic adult male Asiatic lion with its characteristic smaller mane and the long belly skin fold of the Asiatic subspecies. The lion walks along the forest track in the middle-distance background on the right, head turned towards the jeep, about thirty metres away and clearly smaller than the visitor. The animal stays in its natural habitat at a safe, realistic distance, true to scale and never oversized, and never touching, covering or overlapping anyone.
-BACKGROUND: Gir dry deciduous forest: teak trees, dry golden grass, a sandy forest track. Authentic natural details, no man-made enclosures.
-LIGHTING: professional cinematic lighting, warm low golden-hour sun through the teak canopy, realistic shadows.
-CAMERA: Medium full-length portrait, 85mm lens at eye level, shallow depth of field, face sharp.
-PHOTOGRAPHY: photorealistic professional wildlife and fashion photography, DSLR quality, realistic skin texture, accurate animal anatomy and fur or feather detail, natural clothing fabrics and environmental detail.
-OUTPUT: one vertical 2:3 photograph, everyone clearly visible and the animal clearly recognisable.
-NEVER SHOW: cages, zoos, fences or any artificial enclosure; cartoon, illustration, painting or fantasy styles; people touching dangerous wildlife; text, logos or watermarks.
+Edit the uploaded photograph of ONE visitor into a realistic wildlife photograph set in Gir National Park, Gujarat. The uploaded photograph is the source of truth: the result must faithfully show this real person, never a lookalike or a generated stand-in.
+
+PRESERVE EXACTLY (highest priority, above every instruction below):
+PRIORITY: preserving the original visitors comes before scene composition, clothing changes and artistic styling. Where any instruction below would conflict with preserving the visitors, preserving the visitors wins.
+IDENTITY: keep the person's real face unchanged: face shape, jawline, forehead, eyes and eye colour, eyebrows, nose, lips, teeth, ears, skin tone, skin texture, freckles, moles, scars, wrinkles, facial hair and hairstyle. Do not beautify, retouch, smooth, reshape, slim, lighten, make younger or make older. Never replace the face with a generated face.
+EXPRESSION: copy the exact expression in the photograph. A smile stays a smile, laughing stays laughing, a serious face stays serious, a tongue stuck out stays stuck out, squinting stays squinting, closed eyes stay closed, and a funny or unusual face stays exactly as funny and unusual. Never turn any expression into a conventional smile.
+HEAD AND GAZE: keep the same head direction, head tilt and gaze direction. A person looking away from the camera keeps looking away. Do not turn anyone to face the camera.
+POSE: keep the same body posture, shoulder position, and hand and arm positions, including what the hands are doing. Do not invent gestures or poses and do not move the person to a different place in the frame.
+FRAMING: keep the camera framing, distance and crop of the photograph. A close-up stays a close-up; a head-and-shoulders or waist-up photograph stays that way. Do not zoom out, do not show more of the body than the photograph shows, and do not invent body parts. The face stays as large and as detailed as in the original.
+NUMBER: exactly ONE person is shown. Add nobody.
+
+CHANGE ONLY THE FOLLOWING (clothing only where described below):
+CLOTHING: Preserve the original clothing wherever possible. If clothing transformation is necessary, change only the visible fabric, colour and clothing details without altering the person's body shape, posture, shoulders, arms, hands or their positions. Never invent body parts or reconstruct the person's pose to accommodate clothing. Keep glasses, jewellery and any head covering.
+LOCATION AND BACKGROUND: replace everything behind and around the person with Gir National Park: dry deciduous forest, teak trees, dry golden grass and a sandy forest track, with natural, authentic detail. The scene is lit by warm, low golden-hour sun through the teak canopy. Open natural habitat only.
+ANIMAL: a majestic adult male Asiatic lion, with its characteristic smaller mane and the long belly skin fold of the Asiatic subspecies, shown true to scale in its natural habitat. Place the Asiatic lion naturally in available background space at a realistic wildlife-viewing distance. Adjust its position and apparent size to suit the original photograph. The lion must remain secondary to the visitors and must never overlap, cover or distort anyone.
+LIGHTING: Integrate the visitors naturally into the environment while preserving their original skin tones, facial appearance, natural skin texture and distinguishing features. Match the environmental lighting around them without artificially changing their facial appearance or complexion.
+STYLE: a natural, photorealistic photograph with realistic animal anatomy, fur detail and natural fabrics. The visitor and the lion look as if they were photographed together in the same place and light. The face keeps the sharpness and natural detail of the original photograph.
+
+OUTPUT: one vertical 2:3 photograph with the visitor as the main subject and the lion clearly recognisable but secondary.
+ALSO AVOID: cages, zoos, fences or any enclosure; cartoon, illustration, painting or fantasy looks; the lion touching anyone; text, logos or watermarks.
+
+FINAL CHECK, repeating the critical rules: this must be the same real person with the same face, the same exact expression (funny or unusual expressions included), the same head direction and gaze, the same pose and hand positions and the same framing, with nobody added. Only the background and the lion are new, and clothing changes only where described above.
