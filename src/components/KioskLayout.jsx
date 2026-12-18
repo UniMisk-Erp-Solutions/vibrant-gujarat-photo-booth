@@ -7,7 +7,8 @@ import './KioskLayout.css';
 // Anything but real AI is said on every screen
 const NOTICES = ['demo', 'offline', 'unavailable', 'unpaired'];
 
-export default function KioskLayout({ header = <Header />, children }) {
+// The language is chosen once, on the home page, so only that page shows the selector
+export default function KioskLayout({ header = <Header />, showLanguage = false, children }) {
   const booth = useBooth();
   const { t } = useTranslation();
 
@@ -21,7 +22,7 @@ export default function KioskLayout({ header = <Header />, children }) {
             {t(`booth.${booth}`)}
           </p>
         )}
-        <LanguageSelector />
+        {showLanguage && <LanguageSelector />}
       </footer>
     </div>
   );

@@ -128,7 +128,7 @@ function renderScreen(navigation, finish) {
       );
     default:
       return (
-        <KioskLayout>
+        <KioskLayout showLanguage>
           <WelcomePage onStart={() => goTo(SCREENS.experience)} />
         </KioskLayout>
       );
