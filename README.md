@@ -43,7 +43,7 @@ Component and page styles sit next to their component.
 
 ## Visitor journey
 
-Welcome → template selection → template preview → camera → photo → AI processing → result → QR download or print → Finish.
+Welcome → template selection → template preview → camera → AI processing (starts as soon as the photo is taken) → result → QR download or print → Finish.
 
 Templates are listed in `src/data/templates.js`. Each uses a licensed
 photograph, registered in `src/data/photos.js` and credited in

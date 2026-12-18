@@ -8,7 +8,14 @@ export default function TemplateCard({ template, selected, onSelect }) {
 
   return (
     <button type="button" className="card" aria-pressed={selected} onClick={onSelect}>
-      <img className="card__image" src={image} style={{ objectPosition: focus }} alt="" />
+      <img
+        className="card__image"
+        src={image}
+        style={{ objectPosition: focus }}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
       <span className="card__shade" />
       <span className="card__tick" aria-hidden="true">
         <Check />

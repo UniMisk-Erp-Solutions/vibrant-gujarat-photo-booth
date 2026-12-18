@@ -37,7 +37,13 @@ export default function ExperienceSelectionPage({ selected, onSelect, onContinue
               aria-pressed={selected === id}
               onClick={() => choose(id)}
             >
-              <img className="experience__image" src={image} style={{ objectPosition: focus }} alt="" />
+              <img
+                className="experience__image"
+                src={image}
+                style={{ objectPosition: focus }}
+                alt=""
+                decoding="async"
+              />
               <span className="experience__shade" />
               {selected === id && (
                 <span className="experience__chosen">

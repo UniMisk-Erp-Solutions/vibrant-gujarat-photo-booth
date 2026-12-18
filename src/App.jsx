@@ -23,8 +23,9 @@ function renderScreen(navigation, finish) {
   const { photo, savePhoto, discardPhoto, result, saveResult, people, setPeople } = navigation;
   const { experience, chooseExperience } = navigation;
 
-  // Leaving the camera for the preview throws the photo away, so the next visit
-  // to the camera always starts a fresh countdown.
+  // The photo goes straight from the camera to the AI: there is no review step.
+  // Leaving the camera or the processing screen throws the photo away, so the next
+  // visit to the camera always starts a fresh countdown.
   // Once a visit has its AI portrait, it is kept until Finish: one per visitor
   const hasPortrait = Boolean(result && !result.isPlaceholder);
   const openCamera = () => {
@@ -78,23 +79,22 @@ function renderScreen(navigation, finish) {
         <KioskLayout header={<TopBar onBack={leaveCamera} />}>
           <CameraPage
             template={template}
-            photo={photo}
-            onCapture={savePhoto}
-            onRetake={openCamera}
-            // A photo that already has a result is not processed again
-            onContinue={() => goTo(result ? SCREENS.result : SCREENS.processing)}
+            onCapture={(captured) => {
+              savePhoto(captured);
+              goTo(SCREENS.processing);
+            }}
           />
         </KioskLayout>
       );
     case SCREENS.processing:
       return (
-        <KioskLayout header={<TopBar onBack={() => goTo(SCREENS.camera)} />}>
+        <KioskLayout header={<TopBar onBack={openCamera} />}>
           <ProcessingPage
             template={template}
             photo={photo}
             experience={experience}
             people={people}
-            onBack={() => goTo(SCREENS.camera)}
+            onBack={openCamera}
             onComplete={(next) => {
               saveResult(next);
               goTo(SCREENS.result);
@@ -104,7 +104,9 @@ function renderScreen(navigation, finish) {
       );
     case SCREENS.result:
       return (
-        <KioskLayout header={<TopBar onBack={() => goTo(SCREENS.camera)} />}>
+        // A real portrait is the visit's only one, so there is nothing to go back to.
+        // A demo sample can be redone from the camera.
+        <KioskLayout header={<TopBar onBack={hasPortrait ? undefined : openCamera} />}>
           <ResultPage
             result={result}
             onDownload={() => goTo(SCREENS.download)}

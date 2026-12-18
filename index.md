@@ -12,7 +12,7 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [Number of people](docs/people-count.md): the 1 to 8 list on the template preview, and how the chosen number reaches the AI prompt.
 - [Couples, families and groups](docs/multi-person.md): how every template keeps everyone in the photo, the camera crop that can cut people off and what is still unproven.
 - [Localization](docs/localization.md): English, Gujarati and Hindi text.
-- [Camera capture](docs/camera-capture.md): front camera, countdown, automatic capture and error handling.
+- [Camera capture](docs/camera-capture.md): front camera, countdown, automatic capture, error handling, and the photo going straight to the AI (no review step).
 - [Inactivity timeout](docs/inactivity-timeout.md): the 60-second reset and clearing of visitor data.
 - [AI processing screen and service](docs/ai-processing.md): the waiting screen, real AI as the default and the development-only mock.
 - [AI generation backend](docs/ai-generation-backend.md): the FastAPI service for WaveSpeedAI, its fixed 1K PNG output, spending limits, the free readiness check and the results of the first real generation.
@@ -30,3 +30,5 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [docs/poster-upscale-10000px.md](docs/poster-upscale-10000px.md) - Nal Sarovar posters upscaled to 10,000 px height (PNG, in `exports/`).
 - [Supabase database](docs/supabase-database.md): the usage log and spending limits can live in hosted PostgreSQL; the React app never touches it.
 - [Node.js backend](docs/node-backend.md): the booth API now runs on Node.js and Express with the same routes and rules; the React app is unchanged.
+- [Flutter kiosk app](docs/flutter-kiosk-app.md): an Android app in `kiosk_app/` that opens the live Vercel booth full screen, camera allowed, nothing else.
+- [Face check on the camera screen](docs/face-check-camera.md): the photo is taken only while a face is visible; with no face the countdown waits and an error shows.

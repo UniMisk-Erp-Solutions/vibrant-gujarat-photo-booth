@@ -50,6 +50,7 @@ text.
 **Interacts with:** every screen; the end of a visit restores English.
 
 ## [Camera capture](docs/camera-capture.md)
+(Updated: the "use this photo / retake" review screen was removed; the captured photo goes directly to processing, and the back buttons were adjusted.)
 **Covers:** permission, countdown, capture, review, retake, errors, settings and
 privacy.
 **How it works:** `getUserMedia` stream, 5-second countdown, one PNG frame held
@@ -216,3 +217,9 @@ Covers the optional Supabase (PostgreSQL) usage log. `app/ledger_supabase.py` mi
 
 ## docs/node-backend.md
 Describes the port of the FastAPI backend to Node.js and Express in `backend/server/`: one module per former Python module, the same routes, error codes, pairing cookie, spending limits and Seedream 5.5 / 1k / 2:3 / PNG / one-image rules. Settings still come from `backend/.env`. `npm run dev`, `api`, `booth`, `downloads` and `check-ai` now start Node. It lists what differs (sharp instead of Pillow, OpenCV.js for the face check) and how it was tested with fake providers only.
+
+## docs/flutter-kiosk-app.md
+Describes `kiosk_app/`, a Flutter WebView shell for the Android tablet that loads https://vibrant-gujarat-photo-booth.vercel.app/. It covers the kiosk behaviour (portrait, immersive, wake lock, camera only, own-host links only, back button disabled, offline retry), build and install steps, the pinned `permission_handler` version, the test results, the logo and splash screen (booth's sunrise-arch logo, generated into the Android resources), and the limits: no `/api` on Vercel yet, and no print bridge. It touches nothing else in the system and holds no secrets.
+
+## docs/face-check-camera.md
+Explains the in-browser face check on the camera screen: the countdown runs only while a face is seen, resets if it is lost, and a last check at the moment of the shot blocks the photo and flash if there is no face. Covers the OpenCV Haar cascade converted to JSON (`scripts/buildFaceCascade.mjs`, `faceDetector.js`, worker in `faceCheck.js`/`faceWorker.js`), the `useFaceCheck` hook and `LiveCamera` changes, the English/Gujarati/Hindi message, the fallback when the detector cannot run (backend face check still applies), known limits, and how it was tested.

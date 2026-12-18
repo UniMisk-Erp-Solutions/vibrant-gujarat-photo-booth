@@ -8,9 +8,10 @@ it is sent.
 - `src/components/PrivacyNotice.jsx` and `.css`.
 - Template preview (before the camera): the photo will be processed by an
   external AI provider.
-- Photo review (above Continue): Continue sends it, the provider may keep a copy
-  for a limited time, and Back declines.
-- Text: `privacy.preview` and `privacy.consent` in all three languages.
+- The former photo review screen (with the Continue / Back wording, `privacy.consent`) was
+  removed: the photo now goes straight from the camera to the AI. The template preview notice
+  is the only notice before the photo is taken; `privacy.consent` is no longer shown.
+- Text: `privacy.preview` (and the unused `privacy.consent`) in all three languages.
 
 In demo mode the notice instead says the photo is not sent to any AI provider
 (`privacy.demo`).

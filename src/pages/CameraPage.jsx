@@ -1,21 +1,10 @@
 import LiveCamera from '../components/LiveCamera.jsx';
-import PhotoReview from '../components/PhotoReview.jsx';
 import { useTranslation } from '../localization/LanguageContext.js';
 
-// Shows the camera until there is a photo, then the photo. The camera component
-// is unmounted after capture, which switches the camera off.
-export default function CameraPage({ template, photo, onCapture, onRetake, onContinue }) {
+// The camera. Once the photo is taken the app moves straight on to the AI, and
+// this screen closes, which switches the camera off.
+export default function CameraPage({ template, onCapture }) {
   const { t } = useTranslation();
-  const templateName = t(`templates.${template.id}.name`);
 
-  return photo ? (
-    <PhotoReview
-      photo={photo}
-      templateName={templateName}
-      onRetake={onRetake}
-      onContinue={onContinue}
-    />
-  ) : (
-    <LiveCamera templateName={templateName} onCapture={onCapture} />
-  );
+  return <LiveCamera templateName={t(`templates.${template.id}.name`)} onCapture={onCapture} />;
 }

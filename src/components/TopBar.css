@@ -22,6 +22,10 @@
   font-weight: 600;
 }
 
+.topbar__back--hidden {
+  visibility: hidden;
+}
+
 .topbar__back:active {
   background: rgb(233 221 201 / 0.16);
 }

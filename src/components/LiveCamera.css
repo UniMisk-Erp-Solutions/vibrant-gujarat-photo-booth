@@ -94,6 +94,26 @@
   text-wrap: balance;
 }
 
+/* No face: low on the screen, so the visitor can still see themselves and adjust */
+.live__message--face {
+  align-self: end;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  border: 2px solid var(--color-terracotta);
+  border-radius: var(--radius);
+  background: rgb(11 30 23 / 0.8);
+}
+
+.live__message--face svg:not(.button__icon) {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--color-terracotta);
+}
+
+.live__message--face h1 {
+  font-size: min(2rem, 6.5cqw);
+}
+
 .live__spinner {
   width: 4rem;
   height: 4rem;

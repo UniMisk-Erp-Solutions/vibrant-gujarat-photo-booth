@@ -25,7 +25,7 @@ React 19, Vite 8, plain CSS, lucide-react icons. Fonts are bundled
   portrait lock on the start button; refusals are ignored.
 
 ## Visitor journey
-Welcome → template selection → template preview → camera → photo → processing →
+Welcome → template selection → template preview → camera → processing (the photo is sent on at once) →
 result → QR download or print → Finish.
 
 ## Run

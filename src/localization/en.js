@@ -61,6 +61,10 @@ export default {
     allow: 'If asked, please allow camera access.',
     lookAtCamera: 'Look at the camera and hold your pose.',
     capture: 'Capture!',
+    noFace: {
+      title: 'We cannot see your face',
+      text: 'Please look at the camera so your face is clearly visible. The photo is taken only when we can see you.',
+    },
     errorTitle: 'Camera problem',
     retry: 'Try Again',
     errors: {
@@ -98,7 +102,7 @@ export default {
       limit: 'The booth has reached its portrait limit for now. Please ask our staff.',
     },
     retry: 'Try Again',
-    backToPhoto: 'Back to My Photo',
+    backToPhoto: 'Retake Photo',
   },
   result: {
     title: 'Your Gujarat Portrait',
