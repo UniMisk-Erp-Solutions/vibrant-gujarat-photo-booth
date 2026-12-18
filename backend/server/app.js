@@ -67,6 +67,23 @@ async function readBody(req, limit) {
   return Buffer.concat(chunks);
 }
 
+// Reads and throws away what is left of an upload, up to `limit` bytes. A proxy that
+// is still sending then gets the real answer (not a reset connection, which it shows
+// as "bad gateway"). False if there was more than the limit.
+async function drain(req, limit) {
+  if (req.readableEnded) return true;
+  let size = 0;
+  try {
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > limit) return false;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 async function qrCode(url) {
   const { modules } = QRCode.create(url, { errorCorrectionLevel: 'M' });
   const scale = 8;
@@ -272,10 +289,11 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
 
   app.use((req, res) => res.status(404).json({ detail: 'Not Found' }));
   // eslint-disable-next-line no-unused-vars
-  app.use((error, req, res, next) => {
+  app.use(async (error, req, res, next) => {
     if (error instanceof HttpError) {
-      // An upload that was refused part-way is not read to its end
-      if (error.status === 413) res.set('Connection', 'close');
+      // An upload that was refused part-way is not read to its end; any other refusal
+      // that came before the upload was read lets it finish first
+      if (error.status === 413 || !(await drain(req, settings.maxUploadBytes))) res.set('Connection', 'close');
       return res.status(error.status).json({ detail: { code: error.code } });
     }
     // only the type is logged: texts may hold URLs or photographs' details

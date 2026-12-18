@@ -34,6 +34,12 @@ environment any more.
   a request that may have been accepted is never sent again.
 - The key stays in `backend/.env`; secrets are never logged or returned.
 
+## Refusing a big upload
+A request refused before its photo was read (not paired, bad headers) now reads and discards the rest of the
+upload (up to the upload limit) before answering. Without that, a proxy or hosting rewrite still sending the photo
+saw a reset connection and showed "bad gateway", so the tablet said "booth not reachable" instead of the real reason.
+Covered by `backend/server/tests/refusal.test.js`.
+
 ## What differs
 - Photo resizing and the mock portrait use sharp rather than Pillow, so pixels can
   differ slightly. The face check uses the same detectors, but on a busy picture
