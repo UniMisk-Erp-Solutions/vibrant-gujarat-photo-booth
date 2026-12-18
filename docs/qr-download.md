@@ -13,6 +13,13 @@ phone, download the original PNG.
 4. After `DOWNLOAD_TTL_MINUTES` (60) the page says the link has expired and the
    file is deleted (checked every minute and on every new link).
 
+**With the Supabase archive** (see [supabase-database.md](supabase-database.md)) the link points at the
+permanent copy instead: the backend stores only the SHA-256 of the token and its expiry on the
+portrait's row, and streams the image from the private bucket (no Supabase address or key ever
+reaches the phone). When the 60 minutes pass the link answers "expired" but the archived portrait
+and its row are untouched; asking for a link again makes a new one. If the archive cannot be asked
+the page says to try again (503) instead of "expired". Samples still use the temporary files above.
+
 The link keeps working after the visit ends and after a backend restart. Each
 portrait has its own token; asking again for the same one returns the same link.
 No file path, name or visitor detail is in the address or the page, and tokens are

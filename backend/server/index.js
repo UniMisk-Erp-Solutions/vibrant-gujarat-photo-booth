@@ -5,7 +5,11 @@ import { createApp } from './app.js';
 import { loadSettings } from './config.js';
 import { prepareFaceCheck } from './faces.js';
 
-export async function startApi({ port = Number(process.env.PORT ?? 8000), host = '127.0.0.1', settings = loadSettings() } = {}) {
+// Local runs stay on this computer. A host such as Render must be reachable from outside,
+// so it sets HOST (render.yaml does) or is recognised by the RENDER variable it provides.
+export const defaultHost = () => process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
+
+export async function startApi({ port = Number(process.env.PORT ?? 8000), host = defaultHost(), settings = loadSettings() } = {}) {
   const app = createApp(settings);
   // Load the face detector now, so the first visitor does not wait for it
   if (settings.requireFace) await prepareFaceCheck();

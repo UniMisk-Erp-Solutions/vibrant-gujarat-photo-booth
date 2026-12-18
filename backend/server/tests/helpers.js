@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { afterEach } from 'vitest';
 import sharp from 'sharp';
 
+import { PortraitArchive, BUCKET } from '../archive.js';
 import { createApp } from '../app.js';
 import { cookieValue } from '../auth.js';
 import { loadSettings } from '../config.js';
@@ -54,13 +55,89 @@ export class FakeWaveSpeed {
   };
 }
 
+export const SUPABASE_URL = 'https://project.example.test';
+export const KEY = 'supabase-service-key-SECRET-0123456789';
+
+// Supabase as it answers the portrait archive: Storage objects and the `portraits` table.
+// Nothing here touches the network.
+export class FakeSupabase {
+  objects = new Map(); // path -> Buffer
+  rows = [];
+  requests = [];
+  failStorage = false; // uploads answer 500
+  failDatabase = false; // the whole table answers 500
+  failInsert = false; // only adding a row answers 500
+  failReads = false; // reading an object answers 500
+  failBucket = false; // the bucket lookup answers 500
+  bucketMissing = false; // the bucket does not exist
+  bucketPublic = false; // the bucket is public (a mistake)
+  unreachable = false; // every call throws, as with no network
+
+  fetch = async (url, init = {}) => {
+    if (this.unreachable) throw new TypeError('fetch failed');
+    const address = new URL(String(url));
+    const method = init.method ?? 'GET';
+    this.requests.push({ method, path: address.pathname, headers: init.headers, search: address.search });
+    if (address.pathname === `/storage/v1/bucket/${BUCKET}`) {
+      if (this.failBucket) return Response.json({ message: 'SECRET detail' }, { status: 500 });
+      if (this.bucketMissing) return Response.json({ message: 'Bucket not found' }, { status: 404 });
+      return Response.json({ id: BUCKET, name: BUCKET, public: this.bucketPublic });
+    }
+    const prefix = `/storage/v1/object/${BUCKET}/`;
+    if (address.pathname.startsWith(prefix)) {
+      const path = address.pathname.slice(prefix.length);
+      if (method === 'POST') {
+        if (this.failStorage) return Response.json({ message: 'SECRET detail' }, { status: 500 });
+        if (this.objects.has(path)) return Response.json({}, { status: 400 });
+        this.objects.set(path, Buffer.from(init.body));
+        return Response.json({ Key: `${BUCKET}/${path}` });
+      }
+      if (method === 'DELETE') {
+        this.objects.delete(path);
+        return Response.json({});
+      }
+      if (this.failReads) return new Response('x', { status: 500 });
+      return this.objects.has(path) ? new Response(this.objects.get(path)) : Response.json({}, { status: 404 });
+    }
+    if (address.pathname === '/rest/v1/portraits') {
+      if (this.failDatabase) return Response.json({ message: 'SECRET detail' }, { status: 500 });
+      const filter = (name) => address.searchParams.get(name)?.replace(/^[a-z]+\./, '');
+      if (method === 'POST') {
+        if (this.failInsert) return Response.json({ message: 'SECRET detail' }, { status: 500 });
+        this.rows.push(JSON.parse(init.body));
+        return new Response(null, { status: 201 });
+      }
+      if (method === 'PATCH') {
+        const row = this.rows.find((r) => r.id === filter('id'));
+        if (!row) return Response.json([]);
+        Object.assign(row, JSON.parse(init.body));
+        return Response.json([{ id: row.id }]);
+      }
+      if (method === 'GET') {
+        const hash = filter('download_token_hash');
+        if (hash === undefined) return Response.json(this.rows.slice(0, 1).map((r) => ({ id: r.id })));
+        const after = address.searchParams.get('download_expires_at')?.replace(/^gt\./, '');
+        const found = this.rows.filter((r) => r.download_token_hash === hash && (!after || Date.parse(r.download_expires_at) > Date.parse(after)));
+        return Response.json(found);
+      }
+    }
+    return Response.json({}, { status: 404 });
+  };
+
+  // Not trusted between calls, so a test sees each change at once
+  archive = () => new PortraitArchive(SUPABASE_URL, KEY, this.fetch, { trustOkMs: 0, trustFailedMs: 0 });
+  deletions = () => this.requests.filter((r) => r.method === 'DELETE');
+}
+
 const opened = [];
 afterEach(async () => {
   while (opened.length) await opened.pop()();
 });
 
 /** makeBooth({paid, paired, ...settings}) returns a running booth API on a free port. */
-export async function makeBooth({ paid = true, paired = true, fake = null, ledger = null, ...overrides } = {}) {
+// `archive` is the portrait archive: left out, a real-AI booth gets a working fake Supabase (the
+// backend refuses paid generation without one); pass `null` for none.
+export async function makeBooth({ paid = true, paired = true, fake = null, ledger = null, archive, ...overrides } = {}) {
   fake ??= await new FakeWaveSpeed().init();
   const folder = mkdtempSync(join(tmpdir(), 'booth-test-'));
   const settings = loadSettings(
@@ -83,7 +160,7 @@ export async function makeBooth({ paid = true, paired = true, fake = null, ledge
     { envFile: null },
   );
   const client = settings.paidReady ? new WaveSpeedClient(settings.wavespeedApiKey, fake.fetch) : null;
-  const app = createApp(settings, { client, ledger });
+  const app = createApp(settings, { client, ledger, archive: archive === undefined ? (paid ? new FakeSupabase().archive() : null) : archive });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

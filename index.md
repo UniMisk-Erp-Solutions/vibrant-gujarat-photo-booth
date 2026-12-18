@@ -29,7 +29,7 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [Source control and deployment](docs/deployment.md): GitHub repository and the pending Vercel deployment.
 - [Photo credits](src/assets/images/CREDITS.md): authors and licences of the photographs.
 - [docs/poster-upscale-10000px.md](docs/poster-upscale-10000px.md) - Nal Sarovar posters upscaled to 10,000 px height (PNG, in `exports/`).
-- [Supabase database](docs/supabase-database.md): the usage log and spending limits can live in hosted PostgreSQL; the React app never touches it.
+- [Supabase database](docs/supabase-database.md): the usage log, spending limits and the permanent private portrait archive (Storage bucket + `portraits` table) in hosted Supabase; the React app never touches it. Also `render.yaml` for hosting the API.
 - [Node.js backend](docs/node-backend.md): the booth API now runs on Node.js and Express with the same routes and rules; the React app is unchanged.
 - [Flutter kiosk app](docs/flutter-kiosk-app.md): an Android app in `kiosk_app/` that opens the live Vercel booth full screen, camera allowed, nothing else.
 - [Face check on the camera screen](docs/face-check-camera.md): the photo is taken only while a face is visible; with no face the countdown waits and an error shows.

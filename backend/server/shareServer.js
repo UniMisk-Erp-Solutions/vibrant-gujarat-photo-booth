@@ -10,14 +10,14 @@ import { pathToFileURL } from 'node:url';
 import { loadSettings } from './config.js';
 import { downloadRouter } from './download.js';
 import { accessLog } from './logs.js';
-import { Shares } from './shares.js';
+import { Shares, fileStore } from './shares.js';
 
 export function createShareApp(settings = loadSettings()) {
   const app = express();
   app.disable('x-powered-by');
   app.set('etag', false);
   app.use(accessLog());
-  app.use(downloadRouter(new Shares(settings.sharePath, settings.downloadTtlMinutes * 60)));
+  app.use(downloadRouter(fileStore(new Shares(settings.sharePath, settings.downloadTtlMinutes * 60))));
   app.use((req, res) => res.status(404).json({ detail: 'Not Found' }));
   return app;
 }

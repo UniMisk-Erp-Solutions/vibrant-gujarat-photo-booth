@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import * as images from './images.js';
+import { ArchiveFailed } from './archive.js';
 import { LimitReached } from './ledger.js';
 import { logger } from './logs.js';
 import { buildPrompt } from './prompts.js';
@@ -34,8 +35,9 @@ class Mutex {
 }
 
 export class JobManager {
-  constructor(settings, ledger, client, prompts) {
+  constructor(settings, ledger, client, prompts, archive = null) {
     this.settings = settings;
+    this.archive = archive;
     this.prompts = prompts;
     this.ledger = ledger;
     this.client = client;
@@ -71,8 +73,13 @@ export class JobManager {
         }
       }
 
+      // No paid portrait without a working permanent archive: asked before anything is
+      // reserved or submitted, so a refusal costs nothing
+      if (this.paid && !(this.archive && (await this.archive.ready()))) throw new ArchiveFailed('archive_unavailable');
+
       const job = {
         id: randomBytes(24).toString('base64url'),
+        requestId,
         fingerprint,
         templateId,
         placeholder: !this.paid,
@@ -81,6 +88,7 @@ export class JobManager {
         experience,
         shareToken: null,
         shareExpires: 0,
+        portraitId: null, // the archive's ID, once the portrait is saved for good
         status: 'processing', // processing | succeeded | failed
         error: null, // failed | timeout
         image: null,
@@ -126,7 +134,25 @@ export class JobManager {
         await sleep(this.settings.mockDelaySeconds, signal);
         data = await images.mockResult(photo);
       }
-      [job.image, job.mediaType] = await images.checkResult(data);
+      const [image, mediaType] = await images.checkResult(data);
+      // A real portrait is saved for good before it counts as made. The image is only
+      // handed to the job afterwards, so a failed save never leaves a result to collect.
+      // A sample (no AI) is never archived: it is not a visitor's portrait.
+      if (this.archive && !job.placeholder) {
+        job.portraitId = await this.archive.save({
+          image,
+          mediaType,
+          templateId: job.templateId,
+          experience: job.experience,
+          people: job.people,
+          sessionId: job.sessionId,
+          requestId: job.requestId,
+          attemptId,
+          provider: this.settings.aiProvider,
+          placeholder: job.placeholder,
+        });
+      }
+      [job.image, job.mediaType] = [image, mediaType];
       job.status = 'succeeded';
       await this.ledger.update(attemptId, 'succeeded');
     } catch (error) {
@@ -137,6 +163,10 @@ export class JobManager {
         let status = 'failed';
         if (this.paid) status = (await this.ledger.taskId(attemptId)) ? 'submitted' : 'uncertain';
         await this.#fail(job, attemptId, 'timeout', status, 'timeout');
+      } else if (error instanceof ArchiveFailed) {
+        // Made but not saved. The paid task keeps its ID, so trying again collects the
+        // same portrait for free and saves it, instead of buying another.
+        await this.#fail(job, attemptId, 'failed', this.paid ? 'submitted' : 'failed', `archive_${error.message}`.slice(0, 80));
       } else if (error instanceof wavespeed.NotSent) {
         await this.#fail(job, attemptId, 'failed', 'failed', error.code, false);
       } else if (error instanceof wavespeed.Uncertain) {

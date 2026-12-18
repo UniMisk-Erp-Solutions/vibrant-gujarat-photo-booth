@@ -21,9 +21,33 @@ shared by more than one backend.
   nothing paid is started. A failed update after a portrait is made is logged and
   does not stop delivery; the row stays as it was, which keeps the limits strict.
 
+## Permanent portrait archive (`backend/server/archive.js`)
+- With Supabase set up, every **real** AI portrait is saved to the private Storage
+  bucket `portraits` and described by a row in `public.portraits`, as soon as it is
+  made and whether or not the visitor downloads it. Set-up SQL: `backend/supabase/portraits.sql`
+  (run once in the Supabase SQL editor: bucket, table, row level security).
+- The row holds: id, time, usage-log attempt id, request id, visit id, template,
+  experience, people, provider (a check allows only `wavespeed`, so a sample can never be
+  recorded), storage path, content type, size, and the QR link's token **hash** and expiry.
+- If the image or its row cannot be saved the generation is reported failed (nothing is
+  left to collect). The paid task keeps its ID, so trying again collects the same
+  portrait free and saves it. An image whose row failed is removed (it was never archived).
+- The visitor's original photograph is never written anywhere: memory only.
+- Samples (mock provider) are never archived.
+- Archived portraits are never deleted by the app. A QR link expiring only stops its
+  token hash from matching (see [qr-download.md](qr-download.md)).
+- **The archive is mandatory for paid generation.** With `PAID_GENERATION_ENABLED=true` and no
+  `SUPABASE_URL`/`SUPABASE_SERVICE_KEY` the backend refuses to start. Before every paid request
+  (and in `/api/health`) it checks that Supabase works: the bucket exists and is private and the
+  `portraits` table can be read (trusted 15 s when good, 2 s when bad). If not, the request is
+  refused with 503 before anything is reserved or sent to the AI, so no credit is spent, and the
+  health answer says paid generation is off so the tablet shows "unavailable".
+- Paid generation stays off by default (`PAID_GENERATION_ENABLED` false).
+- No automatic bucket creation: run the SQL once. `/api/health` reports `archive: true` only when
+  the archive works right now.
+
 ## Not covered
-- Photographs are still not stored in Supabase: originals stay in memory and
-  portraits are shared files for 60 minutes (see the storage discussion).
+- The original photographs are not stored (by design).
 - The 31 rows already in `backend/data/usage.db` were not copied across.
 - Each check is a call to Supabase (Frankfurt), adding a fraction of a second.
 

@@ -1,0 +1,36 @@
+# Render Blueprint for the booth API (backend/server). Nothing deploys until this is
+# connected in the Render dashboard. Secrets are marked `sync: false`: type them in the
+# dashboard, never in this file.
+services:
+  - type: web
+    name: vibrant-gujarat-booth-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node backend/server/index.js
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0 # the backend needs Node 22.5 or newer (node:sqlite)
+      - key: HOST
+        value: 0.0.0.0
+      - key: AI_PROVIDER
+        value: wavespeed
+      # Stays false while deploying and testing. The paid AI key is deliberately not listed: add it only when going live.
+      - key: PAID_GENERATION_ENABLED
+        value: "false"
+      - key: REQUIRE_FACE
+        value: "true"
+      - key: DOWNLOAD_TTL_MINUTES
+        value: "60"
+      - key: KIOSK_TOKEN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      # The address visitors' phones use for QR links: the Vercel site, once /d/* is forwarded
+      - key: PUBLIC_BASE_URL
+        sync: false

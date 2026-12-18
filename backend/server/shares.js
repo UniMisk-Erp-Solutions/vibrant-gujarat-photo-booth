@@ -17,6 +17,27 @@ const remove = (path) => {
   }
 };
 
+/**
+ * The download pages read portraits through { info(token), image(token) }. This gives
+ * them the temporary files above (used for samples, and when no archive is set up).
+ */
+export function fileStore(shares) {
+  return {
+    async info(token) {
+      const found = shares.get(token);
+      return found ? { expires: found[1].expires, placeholder: Boolean(found[1].placeholder) } : null;
+    },
+    async image(token) {
+      const found = shares.get(token);
+      try {
+        return found ? readFileSync(found[0]) : null;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 export class Shares {
   constructor(directory, ttlSeconds) {
     this.directory = directory;

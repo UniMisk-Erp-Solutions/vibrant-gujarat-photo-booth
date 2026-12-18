@@ -5,9 +5,10 @@
 import express from 'express';
 import QRCode from 'qrcode';
 
+import { ArchiveFailed, PortraitArchive } from './archive.js';
 import * as auth from './auth.js';
-import { loadSettings } from './config.js';
-import { downloadRouter, TEXT } from './download.js';
+import { loadSettings, SettingsError } from './config.js';
+import { downloadRouter, joinStores, TEXT } from './download.js';
 import { hasFace } from './faces.js';
 import * as images from './images.js';
 import { JobManager, RequestConflict } from './jobs.js';
@@ -16,7 +17,7 @@ import { SupabaseLedger } from './ledgerSupabase.js';
 import { accessLog, logger } from './logs.js';
 import * as output from './output.js';
 import { MAX_PEOPLE } from './prompts.js';
-import { Shares } from './shares.js';
+import { Shares, fileStore } from './shares.js';
 import * as variations from './variations.js';
 import { WaveSpeedClient } from './wavespeed.js';
 
@@ -103,9 +104,10 @@ async function qrCode(url) {
 
 /**
  * Builds the booth API. `client` stands in for WaveSpeed (the tests give it a fake);
- * `ledger` stands in for the usage log. Call `app.locals.close()` to stop it.
+ * `ledger` stands in for the usage log and `archive` for the permanent portrait archive
+ * (the tests give both a fake Supabase). Call `app.locals.close()` to stop it.
  */
-export function createApp(settings = loadSettings(), { client = null, ledger = null } = {}) {
+export function createApp(settings = loadSettings(), { client = null, ledger = null, archive = null } = {}) {
   // Stops the server at start-up, naming the files, if any of the 60 prompts is unusable
   const prompts = variations.load(settings.promptVariationsPath);
   const shares = new Shares(settings.sharePath, settings.downloadTtlMinutes * 60);
@@ -116,11 +118,23 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
     (settings.useSupabase
       ? new SupabaseLedger(settings.supabaseUrl, settings.supabaseServiceKey.reveal())
       : new Ledger(settings.databasePath));
-  const jobs = new JobManager(settings, usage, provider, prompts);
+  // Every real portrait is kept for good in Supabase when it is set up. Without it (local
+  // testing) portraits only exist as temporary download files.
+  const portraits =
+    archive ?? (settings.useSupabase ? new PortraitArchive(settings.supabaseUrl, settings.supabaseServiceKey.reveal()) : null);
+  // Permanent archiving is mandatory for real portraits. With paid generation switched on and
+  // no Supabase to keep them in, the backend does not start: nothing could be saved after
+  // the money was spent.
+  if (settings.aiProvider === 'wavespeed' && settings.paidGenerationEnabled && !portraits) {
+    throw new SettingsError('Paid generation needs the portrait archive: set SUPABASE_URL and SUPABASE_SERVICE_KEY, or switch paid generation off');
+  }
+  const jobs = new JobManager(settings, usage, provider, prompts, portraits);
+  // One place the download pages ask: the archive, then the temporary files (samples)
+  const downloads = joinStores(portraits, fileStore(shares));
 
   const sweeper = setInterval(() => shares.prune(), 60_000);
   sweeper.unref();
-  log.info(`provider=${settings.aiProvider} paid_generation=${settings.paidReady ? 'on' : 'off'}`);
+  log.info(`provider=${settings.aiProvider} paid_generation=${settings.paidReady ? 'on' : 'off'} archive=${portraits ? 'on' : 'off'}`);
 
   const app = express();
   app.disable('x-powered-by');
@@ -134,13 +148,15 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
 
   const allowed = settings.allowedHosts.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
   if (settings.publicBaseUrl) allowed.push(new URL(settings.publicBaseUrl).hostname.toLowerCase());
+  // Render names the service's own address in this variable
+  if (process.env.RENDER_EXTERNAL_HOSTNAME) allowed.push(process.env.RENDER_EXTERNAL_HOSTNAME.toLowerCase());
 
   app.use(accessLog());
   app.use((req, res, next) => {
     if (hostAllowed(req.get('host'), allowed)) return next();
     res.status(400).type('text/plain').send('Invalid host header');
   });
-  app.use(downloadRouter(shares));
+  app.use(downloadRouter(downloads));
 
   // Limits how many uploads are held in memory at once
   const uploads = new Semaphore(4);
@@ -162,13 +178,17 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
     return job;
   };
 
-  app.get('/api/health', (req, res) => {
+  // For the real AI the archive must also work right now, or the booth says "unavailable"
+  // instead of letting a visitor pose for a portrait that could not be kept
+  app.get('/api/health', async (req, res) => {
+    const archiveWorks = portraits ? settings.aiProvider !== 'wavespeed' || (await portraits.ready()) : false;
     res.json({
       status: 'ok',
       provider: settings.aiProvider,
-      paid_generation: settings.paidReady,
+      paid_generation: settings.paidReady && archiveWorks,
       paired: isAllowed(req),
       downloads: Boolean(settings.publicBaseUrl),
+      archive: archiveWorks,
       output: { resolution: output.RESOLUTION, aspect_ratio: output.ASPECT_RATIO, format: output.FORMAT, count: output.COUNT },
     });
   });
@@ -248,6 +268,10 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
         log.warning(`usage log unavailable: ${error.message}`);
         throw new HttpError(503, 'unavailable');
       }
+      if (error instanceof ArchiveFailed) {
+        log.warning(`portrait archive unavailable: ${error.message}`);
+        throw new HttpError(503, 'unavailable');
+      }
       if (error instanceof LimitReached) {
         log.warning(`limit reached: ${error.limit}`);
         throw new HttpError(429, error.limit === 'visit' ? 'used' : 'limit');
@@ -274,8 +298,18 @@ export function createApp(settings = loadSettings(), { client = null, ledger = n
     if (!settings.publicBaseUrl) throw new HttpError(503, 'not_configured');
     if (job.image === null) throw new HttpError(409, 'not_ready');
     // Asking again gives the same link for as long as it still works
-    if (job.shareToken === null || shares.get(job.shareToken) === null) {
-      [job.shareToken, job.shareExpires] = shares.create(job.image, job.placeholder);
+    try {
+      if (job.shareToken === null || (await downloads.info(job.shareToken)) === null) {
+        // An archived portrait gets a time-limited link to the permanent copy; a sample
+        // only ever has a temporary file
+        [job.shareToken, job.shareExpires] = job.portraitId
+          ? await portraits.createLink(job.portraitId, settings.downloadTtlMinutes * 60)
+          : shares.create(job.image, job.placeholder);
+      }
+    } catch (error) {
+      if (!(error instanceof ArchiveFailed)) throw error;
+      log.warning(`download link not made: ${error.message}`);
+      throw new HttpError(503, 'unavailable');
     }
     const lang = typeof req.query.lang === 'string' && Object.hasOwn(TEXT, req.query.lang) ? req.query.lang : 'en';
     const url = `${settings.publicBaseUrl}/d/${job.shareToken}?lang=${lang}`;
