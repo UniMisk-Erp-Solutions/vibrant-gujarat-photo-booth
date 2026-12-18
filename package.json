@@ -8,10 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "api": "backend\\.venv\\Scripts\\python -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000",
-    "check-ai": "backend\\.venv\\Scripts\\python backend/check_ai.py",
-    "booth": "backend\\.venv\\Scripts\\python backend/run_local.py",
-    "downloads": "backend\\.venv\\Scripts\\python -m uvicorn app.share_server:create_share_app --factory --app-dir backend --host 0.0.0.0 --port 8001"
+    "api": "node backend/server/index.js",
+    "check-ai": "node backend/server/checkAi.js",
+    "booth": "node backend/server/runLocal.js",
+    "downloads": "node backend/server/shareServer.js"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
@@ -20,9 +20,13 @@
     "@fontsource/noto-sans-gujarati": "^5.3.1",
     "@fontsource/noto-serif-devanagari": "^5.3.1",
     "@fontsource/noto-serif-gujarati": "^5.3.1",
+    "@techstark/opencv-js": "^4.10.0-release.1",
+    "express": "^5.3.0",
     "lucide-react": "^1.90.0",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",

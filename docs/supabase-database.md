@@ -7,7 +7,7 @@ shared by more than one backend.
 
 ## How it works
 - Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `backend/.env`. With both set the
-  backend uses `app/ledger_supabase.py`; with neither it keeps the SQLite file.
+  backend uses `backend/server/ledgerSupabase.js`; with neither it keeps the SQLite file.
 - The React app never talks to Supabase and holds no Supabase key. It calls the
   FastAPI backend as before.
 - Table `public.attempts` has the same columns as the SQLite one: no photograph,

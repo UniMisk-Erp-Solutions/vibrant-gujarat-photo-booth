@@ -213,3 +213,6 @@ Covers the one-off upscale of two Nal Sarovar poster backgrounds (1254x2000 and 
 
 ## docs/supabase-database.md
 Covers the optional Supabase (PostgreSQL) usage log. `app/ledger_supabase.py` mirrors the SQLite ledger over Supabase's REST interface, with the limit checks in the locked database function `reserve_attempt`. It is chosen by `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `backend/.env`, fails closed (503 `unavailable`) when unreachable, and keeps photographs out of the database. The frontend is unchanged and holds no Supabase key.
+
+## docs/node-backend.md
+Describes the port of the FastAPI backend to Node.js and Express in `backend/server/`: one module per former Python module, the same routes, error codes, pairing cookie, spending limits and Seedream 5.5 / 1k / 2:3 / PNG / one-image rules. Settings still come from `backend/.env`. `npm run dev`, `api`, `booth`, `downloads` and `check-ai` now start Node. It lists what differs (sharp instead of Pillow, OpenCV.js for the face check) and how it was tested with fake providers only.

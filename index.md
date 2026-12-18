@@ -29,3 +29,4 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [Photo credits](src/assets/images/CREDITS.md): authors and licences of the photographs.
 - [docs/poster-upscale-10000px.md](docs/poster-upscale-10000px.md) - Nal Sarovar posters upscaled to 10,000 px height (PNG, in `exports/`).
 - [Supabase database](docs/supabase-database.md): the usage log and spending limits can live in hosted PostgreSQL; the React app never touches it.
+- [Node.js backend](docs/node-backend.md): the booth API now runs on Node.js and Express with the same routes and rules; the React app is unchanged.

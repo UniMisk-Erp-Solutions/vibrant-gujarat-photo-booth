@@ -1,6 +1,6 @@
 // The app cannot make a portrait without the booth backend. `npm run dev` starts
 // it when none is answering, with the settings in backend/.env, together with the
-// download pages that QR codes open (backend/run_local.py, port 8001 on the local
+// download pages that QR codes open (backend/server/runLocal.js, port 8001 on the local
 // network). Set BOOTH_BACKEND=off to start it yourself.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -27,18 +27,14 @@ export function startBackend() {
       if (process.env.VITEST || process.env.BOOTH_BACKEND === 'off') return;
       if (env.VITE_AI_MODE === 'mock' || globalThis.boothBackend || (await answering())) return;
 
-      const python = join(
-        root,
-        'backend/.venv',
-        process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
-      );
-      if (!existsSync(python)) {
-        logger.warn('Booth backend not started: set it up first (docs/ai-generation-backend.md)');
+      const script = join(root, 'backend/server/runLocal.js');
+      if (!existsSync(script)) {
+        logger.warn('Booth backend not started: backend/server/runLocal.js is missing');
         return;
       }
 
       logger.info(`Starting the booth backend on port ${PORT}`);
-      const child = spawn(python, ['backend/run_local.py'], { cwd: root, stdio: 'inherit' });
+      const child = spawn(process.execPath, [script], { cwd: root, stdio: 'inherit' });
       globalThis.boothBackend = child;
       process.once('exit', () => child.kill());
       child.on('exit', (code) => {
