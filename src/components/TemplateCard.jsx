@@ -4,13 +4,13 @@ import './TemplateCard.css';
 
 export default function TemplateCard({ template, selected, onSelect }) {
   const { t } = useTranslation();
-  const { id, image, focus, credit } = template;
+  const { id, thumb, image, focus, credit } = template;
 
   return (
     <button type="button" className="card" aria-pressed={selected} onClick={onSelect}>
       <img
         className="card__image"
-        src={image}
+        src={thumb ?? image}
         style={{ objectPosition: focus }}
         alt=""
         loading="lazy"

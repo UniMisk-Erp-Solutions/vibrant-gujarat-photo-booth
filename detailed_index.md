@@ -223,3 +223,6 @@ Describes `kiosk_app/`, a Flutter WebView shell for the Android tablet that load
 
 ## docs/face-check-camera.md
 Explains the in-browser face check on the camera screen: the countdown runs only while a face is seen, resets if it is lost, and a last check at the moment of the shot blocks the photo and flash if there is no face. Covers the OpenCV Haar cascade converted to JSON (`scripts/buildFaceCascade.mjs`, `faceDetector.js`, worker in `faceCheck.js`/`faceWorker.js`), the `useFaceCheck` hook and `LiveCamera` changes, the English/Gujarati/Hindi message, the fallback when the detector cannot run (backend face check still applies), known limits, and how it was tested.
+
+## [Smooth performance](docs/smooth-performance.md)
+Why the app lagged on weak tablets and the fixes: 720 px thumbnails of the 20 wildlife photographs for the gallery cards (made by `scripts/makeThumbs.mjs`, 6.2 MB -> 1.2 MB, wired through `photos.js` `thumb`, `templates.js` and `TemplateCard.jsx`), the two CSS masks on moving content replaced by a plain gradient strip / the existing shade, and the processing-screen photo reveal rewritten from `clip-path` to a transform-only sweep. The look of every screen is unchanged; the full photographs are still used for the preview and the home slideshow.

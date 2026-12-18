@@ -6,8 +6,10 @@ import { PHOTOS } from './photos.js';
 //
 // `credit` is shown with each photograph, as its licence requires. To change a
 // template's photo, change its entry in photos.js and its focus here.
-const fromPhoto = ({ image, author, license }, focus) => ({
+const fromPhoto = ({ image, thumb, author, license }, focus) => ({
   image,
+  // The gallery cards use the small copy; the preview uses the full photograph
+  thumb,
   focus,
   credit: { author, license },
 });

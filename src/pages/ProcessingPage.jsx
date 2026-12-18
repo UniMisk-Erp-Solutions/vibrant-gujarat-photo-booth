@@ -25,7 +25,9 @@ export default function ProcessingPage({ template, photo, experience, people, on
           <div className="processing__photo">
             {/* A muted copy underneath; colour sweeps up over it and back */}
             <img className="processing__muted" src={photo.url} alt="" />
-            <img className="processing__reveal" src={photo.url} alt={t('photo.title')} />
+            <span className="processing__sweep">
+              <img className="processing__reveal" src={photo.url} alt={t('photo.title')} />
+            </span>
             <span className="processing__light" aria-hidden="true" />
           </div>
         </div>

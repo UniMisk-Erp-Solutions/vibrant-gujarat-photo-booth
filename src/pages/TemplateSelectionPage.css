@@ -3,11 +3,25 @@
 }
 
 .selection__action {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.4rem;
   width: 100%;
   padding: var(--space-1) var(--space-3);
+}
+
+/* The fading edge that shows there is more below. A plain gradient over the list: a mask on
+   the scrolling list itself makes every scroll frame cost more on a weak tablet. */
+.selection__action::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 3rem;
+  background: linear-gradient(to bottom, rgb(11 30 23 / 0), var(--color-night));
+  pointer-events: none;
 }
 
 /* Says which animal is chosen even when the filter hides its card */

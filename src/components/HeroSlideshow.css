@@ -4,8 +4,8 @@
   height: 68%;
   overflow: hidden;
   z-index: -1;
-  /* Fades the last pixels out so no edge shows against the page */
-  mask-image: linear-gradient(to top, transparent, #000 9%);
+  /* No mask here: a mask on a moving picture is redrawn every frame. The shade
+     below already melts the bottom into the page colour. */
 }
 
 .hero__slide {

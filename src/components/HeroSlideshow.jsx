@@ -29,6 +29,7 @@ export default function HeroSlideshow({ activeIndex }) {
           src={scene.image}
           style={{ objectPosition: scene.focus }}
           alt=""
+          decoding="async"
         />
       ))}
       <div className="hero__shade" />

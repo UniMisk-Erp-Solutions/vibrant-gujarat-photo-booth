@@ -12,6 +12,7 @@ Full explanations are in [detailed_index.md](detailed_index.md).
 - [Number of people](docs/people-count.md): the 1 to 8 list on the template preview, and how the chosen number reaches the AI prompt.
 - [Couples, families and groups](docs/multi-person.md): how every template keeps everyone in the photo, the camera crop that can cut people off and what is still unproven.
 - [Localization](docs/localization.md): English, Gujarati and Hindi text.
+- [Smooth performance](docs/smooth-performance.md): gallery thumbnails, no masks on moving content and a transform-only photo reveal, so weak tablets do not lag.
 - [Camera capture](docs/camera-capture.md): front camera, countdown, automatic capture, error handling, and the photo going straight to the AI (no review step).
 - [Inactivity timeout](docs/inactivity-timeout.md): the 60-second reset and clearing of visitor data.
 - [AI processing screen and service](docs/ai-processing.md): the waiting screen, real AI as the default and the development-only mock.

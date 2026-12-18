@@ -98,8 +98,21 @@
   filter: sepia(0.7) brightness(0.6);
 }
 
+/* The coloured copy is uncovered from the bottom upwards. The window and the picture move
+   in opposite directions, so the picture stays still. Only transform changes, which the
+   tablet's graphics chip does on its own; a clip-path animation redraws the whole photo
+   on every frame. */
+.processing__sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+  animation: processing-sweep 6s ease-in-out infinite alternate;
+}
+
 .processing__reveal {
-  animation: processing-reveal 6s ease-in-out infinite alternate;
+  will-change: transform;
+  animation: processing-sweep-back 6s ease-in-out infinite alternate;
 }
 
 .processing__light {
@@ -176,12 +189,21 @@
   }
 }
 
-@keyframes processing-reveal {
+@keyframes processing-sweep {
   from {
-    clip-path: inset(100% 0 0 0);
+    transform: translateY(100%);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes processing-sweep-back {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 
